@@ -1,40 +1,11 @@
--- ============================================================
-
--- Sistema Puertas Blindadas - Base de datos integrada
-
--- Paso 12: SQL PostgreSQL
-
--- Version integrada actualizada con cambios minimos acordados
--- Generado desde Paso 11 Modelo fisico PostgreSQL y ajustado para ejecucion desde cero
-
--- Nota: el draw.io queda pendiente por instrucción de la usuaria.
-
--- ============================================================
-
 
 BEGIN;
-
 
 DROP SCHEMA IF EXISTS puertas_blindadas_integrado CASCADE;
 
 CREATE SCHEMA puertas_blindadas_integrado;
 
 SET search_path TO puertas_blindadas_integrado;
-
-
--- =========================
-
--- 1. Tablas base
-
--- =========================
-
-
--- ---- A. Seguridad, usuarios, perfiles y auditoría ----
-
-
--- Tabla: perfil
-
--- Trazabilidad: RN-PB-001, RN-PB-004, RN-PB-005
 
 CREATE TABLE perfil (
     id_perfil BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -44,11 +15,6 @@ CREATE TABLE perfil (
     CONSTRAINT pk_perfil_id_perfil PRIMARY KEY (id_perfil),
     CONSTRAINT uk_perfil_nombre_perfil UNIQUE (nombre_perfil)
 );
-
-
--- Tabla: permiso
-
--- Trazabilidad: RN-PB-004, RN-PB-005
 
 CREATE TABLE permiso (
     id_permiso BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -60,22 +26,12 @@ CREATE TABLE permiso (
     CONSTRAINT uk_permiso_modulo_accion UNIQUE (modulo, accion)
 );
 
-
--- Tabla: perfil_permiso
-
--- Trazabilidad: RN-PB-004, RN-PB-005
-
 CREATE TABLE perfil_permiso (
     id_perfil BIGINT NOT NULL,
     id_permiso BIGINT NOT NULL,
     activo BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT pk_perfil_permiso_id_perfil_id_permiso PRIMARY KEY (id_perfil, id_permiso)
 );
-
-
--- Tabla: empleado
-
--- Trazabilidad: RN-PB-006, RN-PB-101, RN-PB-105
 
 CREATE TABLE empleado (
     rut_empleado VARCHAR(12) NOT NULL,
@@ -99,11 +55,6 @@ CREATE TABLE empleado (
     CONSTRAINT ck_empleado_tipo_vinculo CHECK (tipo_vinculo_laboral IS NULL OR tipo_vinculo_laboral IN ('contrato','boleta','honorarios','externo','otro'))
 );
 
-
--- Tabla: especialidad
-
--- Trazabilidad: RN-PB-006, RN-PB-101, RN-PB-103, RN-PB-105
-
 CREATE TABLE especialidad (
     id_especialidad BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     nombre_especialidad VARCHAR(150),
@@ -111,11 +62,6 @@ CREATE TABLE especialidad (
     activo BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT pk_especialidad_id_especialidad PRIMARY KEY (id_especialidad)
 );
-
-
--- Tabla: empleado_especialidad
-
--- Trazabilidad: RN-PB-006, RN-PB-101, RN-PB-103
 
 CREATE TABLE empleado_especialidad (
     rut_empleado VARCHAR(12) NOT NULL,
@@ -127,11 +73,6 @@ CREATE TABLE empleado_especialidad (
     CONSTRAINT pk_empleado_especialidad_rut_empleado_id_especialidad PRIMARY KEY (rut_empleado, id_especialidad),
     CONSTRAINT ck_empleado_especialidad_rut_empleado CHECK (length(rut_empleado) >= 7)
 );
-
-
--- Tabla: usuario
-
--- Trazabilidad: RN-PB-001, RN-PB-002, RN-PB-006
 
 CREATE TABLE usuario (
     id_usuario BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -154,11 +95,6 @@ CREATE TABLE usuario (
     CONSTRAINT ck_usuario_rut_empleado CHECK (length(rut_empleado) >= 7)
 );
 
-
--- Tabla: recuperacion_contrasena
-
--- Trazabilidad: RN-PB-003
-
 CREATE TABLE recuperacion_contrasena (
     id_recuperacion BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_usuario BIGINT,
@@ -172,11 +108,6 @@ CREATE TABLE recuperacion_contrasena (
     CONSTRAINT ck_recuperacion_contrasena_general CHECK (fecha_expiracion > fecha_generacion)
 );
 
-
--- Tabla: sesion_usuario
-
--- Trazabilidad: RN-PB-002, RN-PB-109
-
 CREATE TABLE sesion_usuario (
     id_sesion BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_usuario BIGINT,
@@ -188,11 +119,6 @@ CREATE TABLE sesion_usuario (
     origen VARCHAR(150),
     CONSTRAINT pk_sesion_usuario_id_sesion PRIMARY KEY (id_sesion)
 );
-
-
--- Tabla: evento_auditoria
-
--- Trazabilidad: RN-PB-007, RN-PB-008, RN-PB-009, RN-PB-112
 
 CREATE TABLE evento_auditoria (
     id_evento BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -207,11 +133,6 @@ CREATE TABLE evento_auditoria (
     CONSTRAINT pk_evento_auditoria_id_evento PRIMARY KEY (id_evento)
 );
 
-
--- Tabla: detalle_evento_auditoria
-
--- Trazabilidad: RN-PB-007, RN-PB-008, RN-PB-019
-
 CREATE TABLE detalle_evento_auditoria (
     id_detalle_evento BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_evento BIGINT,
@@ -221,11 +142,6 @@ CREATE TABLE detalle_evento_auditoria (
     observacion TEXT,
     CONSTRAINT pk_detalle_evento_auditoria_id_detalle_evento PRIMARY KEY (id_detalle_evento)
 );
-
-
--- Tabla: documento_respaldo
-
--- Trazabilidad: RN-PB-010, RN-PB-034, RN-PB-048, RN-PB-051, RN-PB-084
 
 CREATE TABLE documento_respaldo (
     id_respaldo BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -249,14 +165,6 @@ CREATE TABLE documento_respaldo (
     CONSTRAINT pk_documento_respaldo_id_respaldo PRIMARY KEY (id_respaldo)
 );
 
-
--- ---- B. Clientes, contactos, obras y ficha financiera ----
-
-
--- Tabla: tipo_cliente
-
--- Trazabilidad: RN-PB-011, RN-PB-012
-
 CREATE TABLE tipo_cliente (
     id_tipo_cliente BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     nombre_tipo_cliente VARCHAR(150) NOT NULL,
@@ -265,11 +173,6 @@ CREATE TABLE tipo_cliente (
     CONSTRAINT pk_tipo_cliente_id_tipo_cliente PRIMARY KEY (id_tipo_cliente),
     CONSTRAINT uk_tipo_cliente_nombre_tipo_cliente UNIQUE (nombre_tipo_cliente)
 );
-
-
--- Tabla: cliente
-
--- Trazabilidad: RN-PB-011, RN-PB-012, RN-PB-017, RN-PB-020
 
 CREATE TABLE cliente (
     rut_cliente VARCHAR(12) NOT NULL,
@@ -294,11 +197,6 @@ CREATE TABLE cliente (
     CONSTRAINT ck_cliente_correo_principal CHECK (correo_principal IS NULL OR correo_principal LIKE '%@%')
 );
 
-
--- Tabla: contacto_cliente
-
--- Trazabilidad: RN-PB-012, RN-PB-013
-
 CREATE TABLE contacto_cliente (
     id_contacto BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     rut_cliente VARCHAR(12),
@@ -316,11 +214,6 @@ CREATE TABLE contacto_cliente (
     CONSTRAINT ck_contacto_cliente_correo CHECK (correo IS NULL OR correo LIKE '%@%')
 );
 
-
--- Tabla: representante_legal
-
--- Trazabilidad: RN-PB-012, RN-PB-013
-
 CREATE TABLE representante_legal (
     id_representante BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     rut_cliente VARCHAR(12),
@@ -337,11 +230,6 @@ CREATE TABLE representante_legal (
     CONSTRAINT ck_representante_legal_correo CHECK (correo IS NULL OR correo LIKE '%@%')
 );
 
-
--- Tabla: ficha_cliente
-
--- Trazabilidad: RN-PB-016, RN-PB-017, RN-PB-092, RN-PB-108
-
 CREATE TABLE ficha_cliente (
     rut_cliente VARCHAR(12) NOT NULL,
     fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -349,11 +237,6 @@ CREATE TABLE ficha_cliente (
     CONSTRAINT pk_ficha_cliente_rut_cliente PRIMARY KEY (rut_cliente),
     CONSTRAINT ck_ficha_cliente_rut_cliente CHECK (length(rut_cliente) >= 7)
 );
-
-
--- Tabla: obra
-
--- Trazabilidad: RN-PB-014, RN-PB-015, RN-PB-039
 
 CREATE TABLE obra (
     id_obra BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -373,11 +256,6 @@ CREATE TABLE obra (
     CONSTRAINT ck_obra_rut_cliente CHECK (length(rut_cliente) >= 7)
 );
 
-
--- Tabla: proyecto_obra
-
--- Trazabilidad: RN-PB-014, RN-PB-021, RN-PB-039
-
 CREATE TABLE proyecto_obra (
     id_proyecto BIGINT NOT NULL,
     id_obra BIGINT NOT NULL,
@@ -385,11 +263,6 @@ CREATE TABLE proyecto_obra (
     observacion TEXT,
     CONSTRAINT pk_proyecto_obra_id_proyecto_id_obra PRIMARY KEY (id_proyecto, id_obra)
 );
-
-
--- Tabla: medicion_obra
-
--- Trazabilidad: RN-PB-015, RN-PB-030, RN-PB-052
 
 CREATE TABLE medicion_obra (
     id_medicion BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -411,14 +284,6 @@ CREATE TABLE medicion_obra (
     CONSTRAINT ck_medicion_obra_alto_alojamiento CHECK (alto_alojamiento >= 0)
 );
 
-
--- ---- C. Comercial, proyectos, cotizaciones, ventas e ítems ----
-
-
--- Tabla: proyecto
-
--- Trazabilidad: RN-PB-021, RN-PB-022, RN-PB-023, RN-PB-085, RN-PB-091
-
 CREATE TABLE proyecto (
     id_proyecto BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     rut_cliente VARCHAR(12),
@@ -433,11 +298,6 @@ CREATE TABLE proyecto (
     CONSTRAINT pk_proyecto_id_proyecto PRIMARY KEY (id_proyecto),
     CONSTRAINT ck_proyecto_rut_cliente CHECK (length(rut_cliente) >= 7)
 );
-
-
--- Tabla: cotizacion
-
--- Trazabilidad: RN-PB-024, RN-PB-025, RN-PB-026
 
 CREATE TABLE cotizacion (
     id_cotizacion BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -459,11 +319,6 @@ CREATE TABLE cotizacion (
     CONSTRAINT ck_cotizacion_tipo_cambio CHECK (tipo_cambio > 0),
     CONSTRAINT ck_cotizacion_margen_pct CHECK (margen_pct >= 0)
 );
-
-
--- Tabla: detalle_cotizacion
-
--- Trazabilidad: RN-PB-024, RN-PB-025, RN-PB-029
 
 CREATE TABLE detalle_cotizacion (
     id_detalle_cotizacion BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -488,11 +343,6 @@ CREATE TABLE detalle_cotizacion (
     CONSTRAINT ck_detalle_cotizacion_descuento CHECK (descuento >= 0)
 );
 
-
--- Tabla: nota_venta
-
--- Trazabilidad: RN-PB-027, RN-PB-028, RN-PB-032, RN-PB-033, RN-PB-036
-
 CREATE TABLE nota_venta (
     id_nota_venta BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     rut_cliente VARCHAR(12),
@@ -515,11 +365,6 @@ CREATE TABLE nota_venta (
     CONSTRAINT ck_nota_venta_tipo_cambio CHECK (tipo_cambio > 0),
     CONSTRAINT ck_nota_venta_descuento CHECK (descuento >= 0)
 );
-
-
--- Tabla: item_comercial
-
--- Trazabilidad: RN-PB-029, RN-PB-030, RN-PB-037, RN-PB-039
 
 CREATE TABLE item_comercial (
     id_item_comercial BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -545,11 +390,6 @@ CREATE TABLE item_comercial (
     CONSTRAINT ck_item_comercial_descuento CHECK (descuento >= 0)
 );
 
-
--- Tabla: tipo_producto_terminado
-
--- Trazabilidad: RN-PB-029, RN-PB-057
-
 CREATE TABLE tipo_producto_terminado (
     id_tipo_producto_terminado BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     nombre_tipo VARCHAR(150),
@@ -561,11 +401,6 @@ CREATE TABLE tipo_producto_terminado (
     activo BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT pk_tipo_producto_terminado_id_tipo_producto_terminado PRIMARY KEY (id_tipo_producto_terminado)
 );
-
-
--- Tabla: producto_terminado
-
--- Trazabilidad: RN-PB-057, RN-PB-029, RN-PB-085
 
 CREATE TABLE producto_terminado (
     id_producto_terminado BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -579,11 +414,6 @@ CREATE TABLE producto_terminado (
     CONSTRAINT uk_producto_terminado_codigo_producto UNIQUE (codigo_producto)
 );
 
-
--- Tabla: material_producto_terminado
-
--- Trazabilidad: RN-PB-025, RN-PB-057, RN-PB-075, RN-PB-085
-
 CREATE TABLE material_producto_terminado (
     id_producto_terminado BIGINT NOT NULL,
     sku VARCHAR(50) NOT NULL,
@@ -594,11 +424,6 @@ CREATE TABLE material_producto_terminado (
     CONSTRAINT ck_material_producto_terminado_cantidad_estimada CHECK (cantidad_estimada >= 0),
     CONSTRAINT ck_material_producto_terminado_merma_estimada CHECK (merma_estimada >= 0)
 );
-
-
--- Tabla: especificacion_puerta
-
--- Trazabilidad: RN-PB-030, RN-PB-031, RN-PB-052
 
 CREATE TABLE especificacion_puerta (
     id_especificacion_puerta BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -623,11 +448,6 @@ CREATE TABLE especificacion_puerta (
     CONSTRAINT ck_especificacion_puerta_alto_marco CHECK (alto_marco >= 0)
 );
 
-
--- Tabla: herraje
-
--- Trazabilidad: RN-PB-030, RN-PB-031, RN-PB-057
-
 CREATE TABLE herraje (
     id_herraje BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     sku VARCHAR(50) NOT NULL,
@@ -637,11 +457,6 @@ CREATE TABLE herraje (
     activo BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT pk_herraje_id_herraje PRIMARY KEY (id_herraje)
 );
-
-
--- Tabla: especificacion_puerta_herraje
-
--- Trazabilidad: RN-PB-030, RN-PB-031, RN-PB-052
 
 CREATE TABLE especificacion_puerta_herraje (
     id_especificacion_puerta BIGINT NOT NULL,
@@ -654,11 +469,6 @@ CREATE TABLE especificacion_puerta_herraje (
     CONSTRAINT ck_especificacion_puerta_herraje_altura CHECK (altura >= 0),
     CONSTRAINT ck_especificacion_puerta_herraje_cantidad CHECK (cantidad >= 0)
 );
-
-
--- Tabla: documento_tributario
-
--- Trazabilidad: RN-PB-034, RN-PB-035, RN-PB-092, RN-PB-100
 
 CREATE TABLE documento_tributario (
     id_documento_tributario BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -680,11 +490,6 @@ CREATE TABLE documento_tributario (
     CONSTRAINT ck_documento_tributario_tasa_iva_aplicada CHECK (tasa_iva_aplicada >= 0)
 );
 
-
--- Tabla: documento_nota_venta
-
--- Trazabilidad: RN-PB-034, RN-PB-035
-
 CREATE TABLE documento_nota_venta (
     id_documento_tributario BIGINT NOT NULL,
     id_nota_venta BIGINT NOT NULL,
@@ -695,14 +500,6 @@ CREATE TABLE documento_nota_venta (
     CONSTRAINT ck_documento_nota_venta_monto_asociado CHECK (monto_asociado >= 0)
 );
 
-
--- ---- D. Terreno, tickets, planificación, producción y cierre ----
-
-
--- Tabla: area_trabajo
-
--- Trazabilidad: RN-PB-075, RN-PB-101, RN-PB-106
-
 CREATE TABLE area_trabajo (
     id_area_trabajo BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     nombre_area VARCHAR(150),
@@ -710,11 +507,6 @@ CREATE TABLE area_trabajo (
     activo BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT pk_area_trabajo_id_area_trabajo PRIMARY KEY (id_area_trabajo)
 );
-
-
--- Tabla: orden_trabajo
-
--- Trazabilidad: RN-PB-037, RN-PB-038, RN-PB-075, RN-PB-101
 
 CREATE TABLE orden_trabajo (
     id_orden_trabajo BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -735,11 +527,6 @@ CREATE TABLE orden_trabajo (
     CONSTRAINT ck_orden_trabajo_espesor_requerido CHECK (espesor_requerido >= 0)
 );
 
-
--- Tabla: orden_trabajo_material
-
--- Trazabilidad: RN-PB-075, RN-PB-067, RN-PB-070
-
 CREATE TABLE orden_trabajo_material (
     id_orden_trabajo BIGINT NOT NULL,
     sku VARCHAR(50) NOT NULL,
@@ -750,11 +537,6 @@ CREATE TABLE orden_trabajo_material (
     CONSTRAINT ck_orden_trabajo_material_consumo_estimado CHECK (consumo_estimado >= 0),
     CONSTRAINT ck_orden_trabajo_material_consumo_real CHECK (consumo_real >= 0)
 );
-
-
--- Tabla: servicio_terreno
-
--- Trazabilidad: RN-PB-039, RN-PB-040, RN-PB-041, RN-PB-048, RN-PB-055
 
 CREATE TABLE servicio_terreno (
     id_servicio_terreno BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -772,11 +554,6 @@ CREATE TABLE servicio_terreno (
     CONSTRAINT pk_servicio_terreno_id_servicio_terreno PRIMARY KEY (id_servicio_terreno)
 );
 
-
--- Tabla: tipo_servicio_terreno
-
--- Trazabilidad: RN-PB-040, RN-PB-046, RN-PB-048, RN-PB-050
-
 CREATE TABLE tipo_servicio_terreno (
     id_tipo_servicio BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     nombre_tipo_servicio VARCHAR(150),
@@ -784,11 +561,6 @@ CREATE TABLE tipo_servicio_terreno (
     activo BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT pk_tipo_servicio_terreno_id_tipo_servicio PRIMARY KEY (id_tipo_servicio)
 );
-
-
--- Tabla: ticket_servicio
-
--- Trazabilidad: RN-PB-041, RN-PB-042, RN-PB-043, RN-PB-046, RN-PB-047
 
 CREATE TABLE ticket_servicio (
     id_ticket BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -804,11 +576,6 @@ CREATE TABLE ticket_servicio (
     CONSTRAINT pk_ticket_servicio_id_ticket PRIMARY KEY (id_ticket)
 );
 
-
--- Tabla: historial_asignacion_tecnico
-
--- Trazabilidad: RN-PB-043, RN-PB-044, RN-PB-045
-
 CREATE TABLE historial_asignacion_tecnico (
     id_historial_asignacion BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_ticket BIGINT,
@@ -819,11 +586,6 @@ CREATE TABLE historial_asignacion_tecnico (
     motivo TEXT,
     CONSTRAINT pk_historial_asignacion_tecnico_id_historial_asignacion PRIMARY KEY (id_historial_asignacion)
 );
-
-
--- Tabla: receptor_servicio
-
--- Trazabilidad: RN-PB-049
 
 CREATE TABLE receptor_servicio (
     id_receptor BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -838,11 +600,6 @@ CREATE TABLE receptor_servicio (
     CONSTRAINT ck_receptor_servicio_correo_receptor CHECK (correo_receptor IS NULL OR correo_receptor LIKE '%@%')
 );
 
-
--- Tabla: checklist_servicio
-
--- Trazabilidad: RN-PB-048, RN-PB-050
-
 CREATE TABLE checklist_servicio (
     id_checklist BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_servicio_terreno BIGINT,
@@ -853,11 +610,6 @@ CREATE TABLE checklist_servicio (
     CONSTRAINT pk_checklist_servicio_id_checklist PRIMARY KEY (id_checklist)
 );
 
-
--- Tabla: item_checklist
-
--- Trazabilidad: RN-PB-048, RN-PB-050
-
 CREATE TABLE item_checklist (
     id_item_checklist BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     descripcion_item TEXT,
@@ -866,21 +618,11 @@ CREATE TABLE item_checklist (
     CONSTRAINT pk_item_checklist_id_item_checklist PRIMARY KEY (id_item_checklist)
 );
 
-
--- Tabla: item_checklist_tipo_servicio
-
--- Trazabilidad: RN-PB-040, RN-PB-048, RN-PB-050
-
 CREATE TABLE item_checklist_tipo_servicio (
     id_item_checklist BIGINT NOT NULL,
     id_tipo_servicio BIGINT NOT NULL,
     CONSTRAINT pk_item_checklist_tipo_servicio_id_item_checklist_id_tipo_servi PRIMARY KEY (id_item_checklist, id_tipo_servicio)
 );
-
-
--- Tabla: respuesta_checklist
-
--- Trazabilidad: RN-PB-048, RN-PB-050
 
 CREATE TABLE respuesta_checklist (
     id_checklist BIGINT NOT NULL,
@@ -891,11 +633,6 @@ CREATE TABLE respuesta_checklist (
     CONSTRAINT pk_respuesta_checklist_id_checklist_id_item_checklist PRIMARY KEY (id_checklist, id_item_checklist),
     CONSTRAINT ck_respuesta_checklist_valor_no_vacio CHECK (valor_respuesta IS NULL OR length(valor_respuesta) >= 0)
 );
-
-
--- Tabla: evidencia_terreno
-
--- Trazabilidad: RN-PB-048, RN-PB-051, RN-PB-053
 
 CREATE TABLE evidencia_terreno (
     id_evidencia BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -910,11 +647,6 @@ CREATE TABLE evidencia_terreno (
     CONSTRAINT pk_evidencia_terreno_id_evidencia PRIMARY KEY (id_evidencia)
 );
 
-
--- Tabla: evidencia_metadata
-
--- Trazabilidad: RN-PB-010, RN-PB-051, RN-PB-053, RN-PB-109, RN-PB-112
-
 CREATE TABLE evidencia_metadata (
     id_evidencia BIGINT NOT NULL,
     dispositivo VARCHAR(150),
@@ -926,11 +658,6 @@ CREATE TABLE evidencia_metadata (
     hash_archivo VARCHAR(255),
     CONSTRAINT pk_evidencia_metadata_id_evidencia PRIMARY KEY (id_evidencia)
 );
-
-
--- Tabla: tarea
-
--- Trazabilidad: RN-PB-101, RN-PB-102, RN-PB-103, RN-PB-104
 
 CREATE TABLE tarea (
     id_tarea BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -955,11 +682,6 @@ CREATE TABLE tarea (
     CONSTRAINT ck_tarea_horas CHECK (horas >= 0)
 );
 
-
--- Tabla: notificacion
-
--- Trazabilidad: RN-PB-054, RN-PB-077, RN-PB-098
-
 CREATE TABLE notificacion (
     id_notificacion BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_usuario_destinatario BIGINT,
@@ -976,14 +698,6 @@ CREATE TABLE notificacion (
     CONSTRAINT pk_notificacion_id_notificacion PRIMARY KEY (id_notificacion)
 );
 
-
--- ---- E. Inventario, materiales, bodegas, stock, movimientos y lotes ----
-
-
--- Tabla: unidad_medida
-
--- Trazabilidad: RN-PB-059, RN-PB-066, RN-PB-075
-
 CREATE TABLE unidad_medida (
     id_unidad_medida BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     nombre_unidad VARCHAR(150) NOT NULL,
@@ -993,11 +707,6 @@ CREATE TABLE unidad_medida (
     CONSTRAINT pk_unidad_medida_id_unidad_medida PRIMARY KEY (id_unidad_medida)
 );
 
-
--- Tabla: categoria_general_material
-
--- Trazabilidad: RN-PB-058, RN-PB-060
-
 CREATE TABLE categoria_general_material (
     id_categoria_general BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     nombre_categoria_general VARCHAR(150) NOT NULL,
@@ -1006,11 +715,6 @@ CREATE TABLE categoria_general_material (
     CONSTRAINT pk_categoria_general_material_id_categoria_general PRIMARY KEY (id_categoria_general)
 );
 
-
--- Tabla: categoria_funcional_material
-
--- Trazabilidad: RN-PB-058
-
 CREATE TABLE categoria_funcional_material (
     id_categoria_funcional BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     nombre_categoria_funcional VARCHAR(150) NOT NULL,
@@ -1018,11 +722,6 @@ CREATE TABLE categoria_funcional_material (
     activo BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT pk_categoria_funcional_material_id_categoria_funcional PRIMARY KEY (id_categoria_funcional)
 );
-
-
--- Tabla: clasificacion_jerarquica_material
-
--- Trazabilidad: RN-PB-058
 
 CREATE TABLE clasificacion_jerarquica_material (
     id_clasificacion_material BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1033,11 +732,6 @@ CREATE TABLE clasificacion_jerarquica_material (
     activo BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT pk_clasificacion_jerarquica_material_id_clasificacion_material PRIMARY KEY (id_clasificacion_material)
 );
-
-
--- Tabla: material
-
--- Trazabilidad: RN-PB-056, RN-PB-057, RN-PB-058, RN-PB-059, RN-PB-060, RN-PB-061
 
 CREATE TABLE material (
     sku VARCHAR(50) NOT NULL,
@@ -1057,11 +751,6 @@ CREATE TABLE material (
     CONSTRAINT pk_material_sku PRIMARY KEY (sku)
 );
 
-
--- Tabla: codigo_barras
-
--- Trazabilidad: RN-PB-062
-
 CREATE TABLE codigo_barras (
     id_codigo_barras BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     sku VARCHAR(50) NOT NULL,
@@ -1071,11 +760,6 @@ CREATE TABLE codigo_barras (
     CONSTRAINT pk_codigo_barras_id_codigo_barras PRIMARY KEY (id_codigo_barras),
     CONSTRAINT uk_codigo_barras_codigo UNIQUE (codigo)
 );
-
-
--- Tabla: bodega
-
--- Trazabilidad: RN-PB-065, RN-PB-066
 
 CREATE TABLE bodega (
     id_bodega BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1093,11 +777,6 @@ CREATE TABLE bodega (
     CONSTRAINT uk_bodega_codigo_bodega UNIQUE (codigo_bodega)
 );
 
-
--- Tabla: anaquel
-
--- Trazabilidad: RN-PB-065, RN-PB-066
-
 CREATE TABLE anaquel (
     id_anaquel BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_bodega BIGINT,
@@ -1107,11 +786,6 @@ CREATE TABLE anaquel (
     CONSTRAINT pk_anaquel_id_anaquel PRIMARY KEY (id_anaquel),
     CONSTRAINT uk_anaquel_id_bodega_codigo_ubicacion UNIQUE (id_bodega, codigo_ubicacion)
 );
-
-
--- Tabla: lote
-
--- Trazabilidad: RN-PB-071, RN-PB-076, RN-PB-080
 
 CREATE TABLE lote (
     id_lote BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1131,11 +805,6 @@ CREATE TABLE lote (
     CONSTRAINT ck_lote_precio_unitario CHECK (precio_unitario >= 0)
 );
 
-
--- Tabla: inventario_bodega
-
--- Trazabilidad: RN-PB-066, RN-PB-067, RN-PB-077
-
 CREATE TABLE inventario_bodega (
     id_inventario_bodega BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     sku VARCHAR(50) NOT NULL,
@@ -1149,12 +818,6 @@ CREATE TABLE inventario_bodega (
     CONSTRAINT ck_inventario_bodega_cantidad_fisica CHECK (cantidad_fisica >= 0),
     CONSTRAINT ck_inventario_bodega_cantidad_reservada CHECK (cantidad_reservada >= 0)
 );
-
-
-
--- Tabla: tipo_movimiento_inventario
-
--- Trazabilidad: RN-PB-067, RN-PB-068, RN-PB-069, RN-PB-070, RN-PB-072, RN-PB-073, RN-PB-076, RN-PB-107
 
 CREATE TABLE tipo_movimiento_inventario (
     id_tipo_movimiento BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1175,11 +838,6 @@ INSERT INTO tipo_movimiento_inventario (codigo_tipo_movimiento, nombre_tipo_movi
 ('DEVOLUCION', 'Devolución de inventario', 'Retorno de material a inventario desde proyecto, servicio, cliente o proveedor.'),
 ('REVERSO', 'Reverso de movimiento', 'Movimiento que anula o revierte un movimiento de inventario previo manteniendo trazabilidad.'),
 ('OTRO', 'Otro movimiento', 'Tipo residual para casos autorizados no clasificados en las categorías principales.');
-
-
--- Tabla: movimiento_inventario
-
--- Trazabilidad: RN-PB-067, RN-PB-068, RN-PB-069, RN-PB-070, RN-PB-072, RN-PB-073, RN-PB-076
 
 CREATE TABLE movimiento_inventario (
     id_movimiento_inventario BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1205,11 +863,6 @@ CREATE TABLE movimiento_inventario (
     CONSTRAINT ck_movimiento_inventario_cantidad CHECK (cantidad >= 0)
 );
 
-
--- Tabla: reserva_inventario
-
--- Trazabilidad: RN-PB-074, RN-PB-091
-
 CREATE TABLE reserva_inventario (
     id_reserva BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     sku VARCHAR(50) NOT NULL,
@@ -1228,11 +881,6 @@ CREATE TABLE reserva_inventario (
     CONSTRAINT ck_reserva_inventario_cantidad_reservada CHECK (cantidad_reservada >= 0)
 );
 
-
--- Tabla: alerta_inventario
-
--- Trazabilidad: RN-PB-060, RN-PB-061, RN-PB-077
-
 CREATE TABLE alerta_inventario (
     id_alerta_inventario BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     sku VARCHAR(50) NOT NULL,
@@ -1247,11 +895,6 @@ CREATE TABLE alerta_inventario (
     CONSTRAINT pk_alerta_inventario_id_alerta_inventario PRIMARY KEY (id_alerta_inventario)
 );
 
-
--- Tabla: historial_alerta_inventario
-
--- Trazabilidad: RN-PB-008, RN-PB-077
-
 CREATE TABLE historial_alerta_inventario (
     id_historial_alerta_inventario BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_alerta_inventario BIGINT,
@@ -1262,14 +905,6 @@ CREATE TABLE historial_alerta_inventario (
     comentario TEXT,
     CONSTRAINT pk_historial_alerta_inventario_id_historial_alerta_inventario PRIMARY KEY (id_historial_alerta_inventario)
 );
-
-
--- ---- F. Proveedores, compras, egresos y costos ----
-
-
--- Tabla: proveedor
-
--- Trazabilidad: RN-PB-063, RN-PB-078, RN-PB-079, RN-PB-082
 
 CREATE TABLE proveedor (
     id_proveedor BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1290,11 +925,6 @@ CREATE TABLE proveedor (
     CONSTRAINT ck_proveedor_correo CHECK (correo IS NULL OR correo LIKE '%@%')
 );
 
-
--- Tabla: documento_identidad_proveedor
-
--- Trazabilidad: RN-PB-078
-
 CREATE TABLE documento_identidad_proveedor (
     id_documento_identidad_proveedor BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_proveedor BIGINT,
@@ -1305,10 +935,6 @@ CREATE TABLE documento_identidad_proveedor (
     CONSTRAINT pk_documento_identidad_proveedor_id_documento_identidad_proveed PRIMARY KEY (id_documento_identidad_proveedor),
     CONSTRAINT uk_documento_identidad_proveedor_tipo_documento_numero_document UNIQUE (tipo_documento, numero_documento, pais_emision)
 );
-
--- Tabla: tipo_documento_compra_proveedor
-
--- Trazabilidad: RN-PB-010, RN-PB-078, RN-PB-079, RN-PB-080, RN-PB-082, RN-PB-084
 
 CREATE TABLE tipo_documento_compra_proveedor (
     id_tipo_documento_compra BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1334,10 +960,6 @@ VALUES
 ('DOCUMENTO_EQUIVALENTE', 'Documento equivalente', 'Documento extranjero o equivalente aceptado para compras internacionales o casos especiales.', FALSE, TRUE),
 ('OTRO', 'Otro documento de compra', 'Documento de compra no clasificado en los tipos anteriores.', FALSE, FALSE);
 
--- Tabla: documento_compra_proveedor
-
--- Trazabilidad: RN-PB-010, RN-PB-078, RN-PB-079, RN-PB-080, RN-PB-082, RN-PB-084
-
 CREATE TABLE documento_compra_proveedor (
     id_documento_compra_proveedor BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_proveedor BIGINT NOT NULL,
@@ -1361,12 +983,6 @@ CREATE TABLE documento_compra_proveedor (
     CONSTRAINT ck_doc_compra_tasa_retencion CHECK (tasa_retencion_aplicada IS NULL OR tasa_retencion_aplicada >= 0)
 );
 
-
-
--- Tabla: proveedor_material
-
--- Trazabilidad: RN-PB-063, RN-PB-064
-
 CREATE TABLE proveedor_material (
     id_proveedor BIGINT NOT NULL,
     sku VARCHAR(50) NOT NULL,
@@ -1378,11 +994,6 @@ CREATE TABLE proveedor_material (
     CONSTRAINT pk_proveedor_material_id_proveedor_sku PRIMARY KEY (id_proveedor, sku),
     CONSTRAINT ck_proveedor_material_precio_referencial CHECK (precio_referencial >= 0)
 );
-
-
--- Tabla: precio_historico_material
-
--- Trazabilidad: RN-PB-064, RN-PB-025
 
 CREATE TABLE precio_historico_material (
     id_precio_historico BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1399,11 +1010,6 @@ CREATE TABLE precio_historico_material (
     CONSTRAINT ck_precio_historico_material_origen_precio CHECK (origen_precio >= 0)
 );
 
-
--- Tabla: categoria_gasto
-
--- Trazabilidad: RN-PB-083, RN-PB-084, RN-PB-085
-
 CREATE TABLE categoria_gasto (
     id_categoria_gasto BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     nombre_categoria VARCHAR(150),
@@ -1412,11 +1018,6 @@ CREATE TABLE categoria_gasto (
     activo BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT pk_categoria_gasto_id_categoria_gasto PRIMARY KEY (id_categoria_gasto)
 );
-
-
--- Tabla: factura_compra
-
--- Trazabilidad: RN-PB-079, RN-PB-080, RN-PB-081, RN-PB-086
 
 CREATE TABLE factura_compra (
     id_factura_compra BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1440,11 +1041,6 @@ CREATE TABLE factura_compra (
     CONSTRAINT ck_factura_compra_tasa_retencion_aplicada CHECK (tasa_retencion_aplicada >= 0)
 );
 
-
--- Tabla: detalle_factura_compra
-
--- Trazabilidad: RN-PB-080, RN-PB-071
-
 CREATE TABLE detalle_factura_compra (
     id_detalle_factura_compra BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_factura_compra BIGINT,
@@ -1456,10 +1052,6 @@ CREATE TABLE detalle_factura_compra (
     CONSTRAINT ck_detalle_factura_compra_precio_unitario CHECK (precio_unitario >= 0)
 );
 
--- Tabla: documento_factura_compra
-
--- Trazabilidad: RN-PB-010, RN-PB-079, RN-PB-080, RN-PB-082, RN-PB-084
-
 CREATE TABLE documento_factura_compra (
     id_documento_compra_proveedor BIGINT NOT NULL,
     id_factura_compra BIGINT NOT NULL,
@@ -1468,12 +1060,6 @@ CREATE TABLE documento_factura_compra (
     CONSTRAINT pk_documento_factura_compra PRIMARY KEY (id_documento_compra_proveedor, id_factura_compra),
     CONSTRAINT ck_documento_factura_rol CHECK (rol_documento IN ('origen','respaldo','referencia','reemplaza','otro'))
 );
-
-
-
--- Tabla: costo_proyecto
-
--- Trazabilidad: RN-PB-081, RN-PB-083, RN-PB-085, RN-PB-099
 
 CREATE TABLE costo_proyecto (
     id_costo_proyecto BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1493,11 +1079,6 @@ CREATE TABLE costo_proyecto (
     CONSTRAINT ck_costo_proyecto_fecha_costo CHECK (fecha_costo IS NULL OR fecha_costo <= CURRENT_DATE)
 );
 
-
--- Tabla: gasto_caja_chica
-
--- Trazabilidad: RN-PB-084, RN-PB-093
-
 CREATE TABLE gasto_caja_chica (
     id_gasto_caja BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_categoria_gasto BIGINT,
@@ -1513,14 +1094,6 @@ CREATE TABLE gasto_caja_chica (
     CONSTRAINT ck_gasto_caja_chica_general CHECK (monto >= 0)
 );
 
-
--- ---- G. Pagos, cobranza, crédito, conciliación y finanzas ----
-
-
--- Tabla: medio_pago
-
--- Trazabilidad: RN-PB-088
-
 CREATE TABLE medio_pago (
     id_medio_pago BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     nombre_medio VARCHAR(150),
@@ -1529,11 +1102,6 @@ CREATE TABLE medio_pago (
     activo BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT pk_medio_pago_id_medio_pago PRIMARY KEY (id_medio_pago)
 );
-
-
--- Tabla: pago_cliente
-
--- Trazabilidad: RN-PB-087, RN-PB-088, RN-PB-089, RN-PB-093
 
 CREATE TABLE pago_cliente (
     id_pago_cliente BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1554,11 +1122,6 @@ CREATE TABLE pago_cliente (
     CONSTRAINT ck_pago_cliente_monto_pago CHECK (monto_pago >= 0)
 );
 
-
--- Tabla: asignacion_pago_cliente
-
--- Trazabilidad: RN-PB-087, RN-PB-089, RN-PB-090
-
 CREATE TABLE asignacion_pago_cliente (
     id_asignacion_pago_cliente BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_pago_cliente BIGINT,
@@ -1571,11 +1134,6 @@ CREATE TABLE asignacion_pago_cliente (
     CONSTRAINT pk_asignacion_pago_cliente_id_asignacion_pago_cliente PRIMARY KEY (id_asignacion_pago_cliente),
     CONSTRAINT ck_asignacion_pago_cliente_monto_asignado CHECK (monto_asignado >= 0)
 );
-
-
--- Tabla: hito_cobro
-
--- Trazabilidad: RN-PB-090, RN-PB-091, RN-PB-092
 
 CREATE TABLE hito_cobro (
     id_hito_cobro BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1594,11 +1152,6 @@ CREATE TABLE hito_cobro (
     CONSTRAINT ck_hito_cobro_monto_estimado CHECK (monto_estimado >= 0)
 );
 
-
--- Tabla: pago_proveedor
-
--- Trazabilidad: RN-PB-082, RN-PB-093
-
 CREATE TABLE pago_proveedor (
     id_pago_proveedor BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_proveedor BIGINT,
@@ -1614,11 +1167,6 @@ CREATE TABLE pago_proveedor (
     CONSTRAINT ck_pago_proveedor_monto_pago CHECK (monto_pago >= 0)
 );
 
-
--- Tabla: asignacion_pago_proveedor
-
--- Trazabilidad: RN-PB-082
-
 CREATE TABLE asignacion_pago_proveedor (
     id_asignacion_pago_proveedor BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_pago_proveedor BIGINT,
@@ -1630,11 +1178,6 @@ CREATE TABLE asignacion_pago_proveedor (
     CONSTRAINT ck_asignacion_pago_proveedor_monto CHECK (monto_asignado IS NULL OR monto_asignado >= 0),
     CONSTRAINT ck_asignacion_pago_proveedor_destino CHECK (id_factura_compra IS NOT NULL OR id_documento_compra_proveedor IS NOT NULL)
 );
-
-
--- Tabla: movimiento_financiero
-
--- Trazabilidad: RN-PB-093, RN-PB-094
 
 CREATE TABLE movimiento_financiero (
     id_movimiento_financiero BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1650,11 +1193,6 @@ CREATE TABLE movimiento_financiero (
     CONSTRAINT pk_movimiento_financiero_id_movimiento_financiero PRIMARY KEY (id_movimiento_financiero)
 );
 
-
--- Tabla: movimiento_bancario
-
--- Trazabilidad: RN-PB-094
-
 CREATE TABLE movimiento_bancario (
     id_movimiento_bancario BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     fecha_banco DATE,
@@ -1669,11 +1207,6 @@ CREATE TABLE movimiento_bancario (
     CONSTRAINT ck_movimiento_bancario_general CHECK (monto >= 0)
 );
 
-
--- Tabla: conciliacion
-
--- Trazabilidad: RN-PB-094, RN-PB-098
-
 CREATE TABLE conciliacion (
     id_conciliacion BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_usuario_responsable BIGINT,
@@ -1682,11 +1215,6 @@ CREATE TABLE conciliacion (
     observacion TEXT,
     CONSTRAINT pk_conciliacion_id_conciliacion PRIMARY KEY (id_conciliacion)
 );
-
-
--- Tabla: detalle_conciliacion
-
--- Trazabilidad: RN-PB-094
 
 CREATE TABLE detalle_conciliacion (
     id_conciliacion BIGINT NOT NULL,
@@ -1699,11 +1227,6 @@ CREATE TABLE detalle_conciliacion (
     CONSTRAINT ck_detalle_conciliacion_monto_conciliado CHECK (monto_conciliado >= 0)
 );
 
-
--- Tabla: parametro_riesgo_financiero
-
--- Trazabilidad: RN-PB-095, RN-PB-096, RN-PB-097
-
 CREATE TABLE parametro_riesgo_financiero (
     id_parametro_riesgo BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     reserva_emergencia TEXT,
@@ -1714,11 +1237,6 @@ CREATE TABLE parametro_riesgo_financiero (
     CONSTRAINT pk_parametro_riesgo_financiero_id_parametro_riesgo PRIMARY KEY (id_parametro_riesgo),
     CONSTRAINT ck_parametro_riesgo_financiero_monto_credito_por_proyecto_defec CHECK (monto_credito_por_proyecto_defecto >= 0)
 );
-
-
--- Tabla: limite_credito_cliente
-
--- Trazabilidad: RN-PB-096, RN-PB-097
 
 CREATE TABLE limite_credito_cliente (
     id_limite_credito_cliente BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1733,11 +1251,6 @@ CREATE TABLE limite_credito_cliente (
     CONSTRAINT ck_limite_credito_cliente_rut_cliente CHECK (length(rut_cliente) >= 7),
     CONSTRAINT ck_limite_credito_cliente_monto_limite CHECK (monto_limite >= 0)
 );
-
-
--- Tabla: evaluacion_credito
-
--- Trazabilidad: RN-PB-096
 
 CREATE TABLE evaluacion_credito (
     id_evaluacion_credito BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1754,11 +1267,6 @@ CREATE TABLE evaluacion_credito (
     CONSTRAINT ck_evaluacion_credito_score CHECK (score_confianza IS NULL OR score_confianza >= 0),
     CONSTRAINT ck_evaluacion_credito_rut_cliente CHECK (length(rut_cliente) >= 7)
 );
-
-
--- Tabla: credito_proyecto
-
--- Trazabilidad: RN-PB-095, RN-PB-096, RN-PB-097
 
 CREATE TABLE credito_proyecto (
     id_credito_proyecto BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1777,11 +1285,6 @@ CREATE TABLE credito_proyecto (
     CONSTRAINT ck_credito_proyecto_monto_credito_aprobado CHECK (monto_credito_aprobado >= 0),
     CONSTRAINT ck_credito_proyecto_monto_bloqueado CHECK (monto_bloqueado >= 0)
 );
-
-
--- Tabla: alerta_financiera
-
--- Trazabilidad: RN-PB-092, RN-PB-098
 
 CREATE TABLE alerta_financiera (
     id_alerta_financiera BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1802,11 +1305,6 @@ CREATE TABLE alerta_financiera (
     CONSTRAINT ck_alerta_financiera_rut_cliente CHECK (length(rut_cliente) >= 7)
 );
 
-
--- Tabla: historial_alerta_financiera
-
--- Trazabilidad: RN-PB-008, RN-PB-098
-
 CREATE TABLE historial_alerta_financiera (
     id_historial_alerta_financiera BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_alerta_financiera BIGINT,
@@ -1818,14 +1316,6 @@ CREATE TABLE historial_alerta_financiera (
     CONSTRAINT pk_historial_alerta_financiera_id_historial_alerta_financiera PRIMARY KEY (id_historial_alerta_financiera)
 );
 
-
--- ---- H. Producción, tareas, bonos y remuneraciones ----
-
-
--- Tabla: catalogo_tarea
-
--- Trazabilidad: RN-PB-102, RN-PB-103
-
 CREATE TABLE catalogo_tarea (
     id_catalogo_tarea BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     nombre_tarea VARCHAR(150),
@@ -1834,11 +1324,6 @@ CREATE TABLE catalogo_tarea (
     activo BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT pk_catalogo_tarea_id_catalogo_tarea PRIMARY KEY (id_catalogo_tarea)
 );
-
-
--- Tabla: tarifa_tarea
-
--- Trazabilidad: RN-PB-102, RN-PB-103, RN-PB-104
 
 CREATE TABLE tarifa_tarea (
     id_tarifa_tarea BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1851,11 +1336,6 @@ CREATE TABLE tarifa_tarea (
     CONSTRAINT ck_tarifa_tarea_valor_unitario CHECK (valor_unitario >= 0)
 );
 
-
--- Tabla: liquidacion_remuneracion
-
--- Trazabilidad: RN-PB-104, RN-PB-105, RN-PB-093
-
 CREATE TABLE liquidacion_remuneracion (
     id_liquidacion BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     rut_empleado VARCHAR(12),
@@ -1866,11 +1346,6 @@ CREATE TABLE liquidacion_remuneracion (
     CONSTRAINT pk_liquidacion_remuneracion_id_liquidacion PRIMARY KEY (id_liquidacion),
     CONSTRAINT ck_liquidacion_remuneracion_rut_empleado CHECK (length(rut_empleado) >= 7)
 );
-
-
--- Tabla: concepto_remuneracion
-
--- Trazabilidad: RN-PB-104, RN-PB-105
 
 CREATE TABLE concepto_remuneracion (
     id_concepto_remuneracion BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1885,14 +1360,6 @@ CREATE TABLE concepto_remuneracion (
     CONSTRAINT ck_concepto_remuneracion_general CHECK (monto >= 0)
 );
 
-
--- ---- I. Reportes, soporte técnico y trazabilidad metodológica ----
-
-
--- Tabla: reporte
-
--- Trazabilidad: RN-PB-106, RN-PB-107, RN-PB-108
-
 CREATE TABLE reporte (
     id_reporte BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_usuario BIGINT,
@@ -1905,11 +1372,6 @@ CREATE TABLE reporte (
     CONSTRAINT pk_reporte_id_reporte PRIMARY KEY (id_reporte)
 );
 
-
--- Tabla: parametro_reporte
-
--- Trazabilidad: RN-PB-107, RN-PB-112
-
 CREATE TABLE parametro_reporte (
     id_parametro_reporte BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     id_reporte BIGINT,
@@ -1919,11 +1381,6 @@ CREATE TABLE parametro_reporte (
     CONSTRAINT ck_parametro_reporte_valor_no_vacio CHECK (valor_parametro IS NULL OR length(valor_parametro) >= 0)
 );
 
-
--- Tabla: reporte_movimiento
-
--- Trazabilidad: RN-PB-106, RN-PB-107
-
 CREATE TABLE reporte_movimiento (
     id_reporte BIGINT NOT NULL,
     id_movimiento_financiero BIGINT NOT NULL,
@@ -1931,22 +1388,12 @@ CREATE TABLE reporte_movimiento (
     CONSTRAINT pk_reporte_movimiento_id_reporte_id_movimiento_financiero PRIMARY KEY (id_reporte, id_movimiento_financiero)
 );
 
--- Tabla: reporte_movimiento_inventario
-
--- Trazabilidad: RN-PB-106, RN-PB-107, RN-PB-108, RN-PB-067, RN-PB-068, RN-PB-069, RN-PB-070
-
 CREATE TABLE reporte_movimiento_inventario (
     id_reporte BIGINT NOT NULL,
     id_movimiento_inventario BIGINT NOT NULL,
     observacion TEXT,
     CONSTRAINT pk_reporte_movimiento_inventario PRIMARY KEY (id_reporte, id_movimiento_inventario)
 );
-
-
-
--- Tabla: registro_respaldo_bd
-
--- Trazabilidad: RN-PB-111
 
 CREATE TABLE registro_respaldo_bd (
     id_registro_respaldo BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -1960,11 +1407,6 @@ CREATE TABLE registro_respaldo_bd (
     CONSTRAINT pk_registro_respaldo_bd_id_registro_respaldo PRIMARY KEY (id_registro_respaldo)
 );
 
-
--- Tabla: trazabilidad_modelado
-
--- Trazabilidad: RN-PB-016, RN-PB-092, RN-PB-108
-
 CREATE TABLE trazabilidad_modelado (
     id_trazabilidad_modelado BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
     codigo_fuente VARCHAR(80),
@@ -1975,13 +1417,6 @@ CREATE TABLE trazabilidad_modelado (
     fecha_revision TIMESTAMPTZ DEFAULT now(),
     CONSTRAINT pk_trazabilidad_modelado_id_trazabilidad_modelado PRIMARY KEY (id_trazabilidad_modelado)
 );
-
-
--- =========================
-
--- 2. Llaves foráneas
-
--- =========================
 
 ALTER TABLE perfil_permiso
     ADD CONSTRAINT fk_perfil_permiso_id_perfil
@@ -3033,13 +2468,6 @@ ALTER TABLE registro_respaldo_bd
     FOREIGN KEY (id_usuario_supervisor) REFERENCES usuario(id_usuario)
     ON UPDATE CASCADE ON DELETE RESTRICT;
 
-
--- =========================
-
--- 3. Índices recomendados
-
--- =========================
-
 CREATE INDEX idx_perfil_permiso_id_perfil ON perfil_permiso (id_perfil);
 
 CREATE INDEX idx_perfil_permiso_id_permiso ON perfil_permiso (id_permiso);
@@ -3674,8 +3102,6 @@ CREATE INDEX idx_reporte_movimiento_id_reporte ON reporte_movimiento (id_reporte
 
 CREATE INDEX idx_reporte_movimiento_id_movimiento_financiero ON reporte_movimiento (id_movimiento_financiero);
 
-
-
 CREATE INDEX idx_tipo_movimiento_inventario_codigo ON tipo_movimiento_inventario (codigo_tipo_movimiento);
 
 CREATE INDEX idx_movimiento_inventario_id_tipo_mov ON movimiento_inventario (id_tipo_movimiento);
@@ -3715,13 +3141,6 @@ CREATE INDEX idx_registro_respaldo_bd_fecha_respaldo ON registro_respaldo_bd (fe
 CREATE INDEX idx_registro_respaldo_bd_estado ON registro_respaldo_bd (estado);
 
 CREATE INDEX idx_trazabilidad_modelado_fecha_revision ON trazabilidad_modelado (fecha_revision);
-
-
--- =========================
-
--- 4. Comentarios de trazabilidad
-
--- =========================
 
 COMMENT ON TABLE perfil IS 'PERFIL como catálogo de roles/perfiles. Cardinalidad PERFIL 1:N USUARIO y PERFIL N:M PERMISO. | Trazabilidad: RN-PB-001, RN-PB-004, RN-PB-005';
 
@@ -3927,14 +3346,6 @@ COMMENT ON TABLE registro_respaldo_bd IS 'REGISTRO_RESPALDO_BD como soporte téc
 
 COMMENT ON TABLE trazabilidad_modelado IS 'artefacto metodológico de trazabilidad del proyecto. | Trazabilidad: RN-PB-016, RN-PB-092, RN-PB-108';
 
-
--- =========================
-
--- 5. Vistas derivadas
-
--- =========================
-
-
 CREATE OR REPLACE VIEW v_resumen_nota_venta AS
 WITH item_totales AS (
     SELECT
@@ -3968,8 +3379,6 @@ FROM nota_venta nv
 LEFT JOIN item_totales it ON it.id_nota_venta = nv.id_nota_venta
 LEFT JOIN pagos p ON p.id_nota_venta = nv.id_nota_venta;
 
-
-
 CREATE OR REPLACE VIEW v_resumen_cotizacion AS
 WITH detalle AS (
     SELECT
@@ -3993,8 +3402,6 @@ SELECT
 FROM cotizacion c
 LEFT JOIN detalle d ON d.id_cotizacion = c.id_cotizacion;
 
-
-
 CREATE OR REPLACE VIEW v_ficha_cliente_financiera AS
 SELECT
     c.rut_cliente,
@@ -4009,8 +3416,6 @@ SELECT
 FROM cliente c
 LEFT JOIN v_resumen_nota_venta rnv ON rnv.rut_cliente = c.rut_cliente
 GROUP BY c.rut_cliente, c.razon_social, c.nombres_cliente, c.apellido_paterno_cliente;
-
-
 
 CREATE OR REPLACE VIEW v_semaforo_cobranza AS
 WITH pagos_doc AS (
@@ -4048,8 +3453,6 @@ SELECT
     END AS estado_semaforo
 FROM doc_totales;
 
-
-
 CREATE OR REPLACE VIEW v_resumen_factura_compra AS
 WITH detalle AS (
     SELECT
@@ -4080,8 +3483,6 @@ FROM factura_compra fc
 LEFT JOIN detalle d ON d.id_factura_compra = fc.id_factura_compra
 LEFT JOIN pagos p ON p.id_factura_compra = fc.id_factura_compra;
 
-
-
 CREATE OR REPLACE VIEW v_deuda_proveedor AS
 SELECT
     p.id_proveedor,
@@ -4093,8 +3494,6 @@ SELECT
 FROM proveedor p
 LEFT JOIN v_resumen_factura_compra rfc ON rfc.id_proveedor = p.id_proveedor
 GROUP BY p.id_proveedor, p.nombre_proveedor;
-
-
 
 CREATE OR REPLACE VIEW v_stock_material AS
 SELECT
@@ -4111,8 +3510,6 @@ FROM material m
 LEFT JOIN inventario_bodega ib ON ib.sku = m.sku
 GROUP BY m.sku, m.nombre_material, m.stock_minimo, m.stock_maximo, m.stock_critico, m.material_critico;
 
-
-
 CREATE OR REPLACE VIEW v_valor_inventario AS
 SELECT
     ib.sku,
@@ -4120,8 +3517,6 @@ SELECT
 FROM inventario_bodega ib
 LEFT JOIN lote l ON l.id_lote = ib.id_lote
 GROUP BY ib.sku;
-
-
 
 CREATE OR REPLACE VIEW v_consumo_orden_trabajo AS
 SELECT
@@ -4131,8 +3526,6 @@ SELECT
     COALESCE(consumo_real,0)::NUMERIC(12,4) AS consumo_real,
     (COALESCE(consumo_real,0) - COALESCE(consumo_estimado,0))::NUMERIC(12,4) AS desviacion_consumo
 FROM orden_trabajo_material;
-
-
 
 CREATE OR REPLACE VIEW v_rentabilidad_proyecto AS
 WITH ingresos AS (
@@ -4156,8 +3549,6 @@ FROM proyecto p
 LEFT JOIN ingresos i ON i.id_proyecto = p.id_proyecto
 LEFT JOIN costos c ON c.id_proyecto = p.id_proyecto;
 
-
-
 CREATE OR REPLACE VIEW v_kpi_terreno AS
 SELECT
     estado,
@@ -4167,8 +3558,6 @@ SELECT
     COUNT(*)::INTEGER AS total_tickets
 FROM ticket_servicio
 GROUP BY estado, prioridad, id_usuario_tecnico, fecha_visita;
-
-
 
 CREATE OR REPLACE VIEW v_alertas_activas AS
 SELECT
@@ -4193,8 +3582,6 @@ SELECT
 FROM alerta_financiera
 WHERE estado IS NULL OR lower(estado) NOT IN ('resuelta','cerrada','anulada');
 
-
-
 CREATE OR REPLACE VIEW v_resumen_liquidacion AS
 SELECT
     lr.id_liquidacion,
@@ -4209,8 +3596,6 @@ FROM liquidacion_remuneracion lr
 LEFT JOIN concepto_remuneracion cr ON cr.id_liquidacion = lr.id_liquidacion
 GROUP BY lr.id_liquidacion, lr.rut_empleado, lr.periodo_inicio, lr.periodo_fin;
 
-
-
 CREATE OR REPLACE VIEW v_conciliacion_resumen AS
 SELECT
     c.id_conciliacion,
@@ -4221,8 +3606,6 @@ SELECT
 FROM conciliacion c
 LEFT JOIN detalle_conciliacion dc ON dc.id_conciliacion = c.id_conciliacion
 GROUP BY c.id_conciliacion, c.fecha_conciliacion, c.estado;
-
-
 
 CREATE OR REPLACE VIEW v_trazabilidad_documental AS
 SELECT
@@ -4244,9 +3627,6 @@ SELECT
         'sin_contexto'
     ) AS contexto_documental
 FROM documento_respaldo;
-
-
-
 
 CREATE OR REPLACE VIEW v_empleado_datos_laborales AS
 SELECT
@@ -4277,7 +3657,6 @@ SELECT
     e.cargo,
     e.estado
 FROM empleado e;
-
 
 CREATE OR REPLACE VIEW v_reporte_movimientos_inventario AS
 SELECT
@@ -4314,7 +3693,6 @@ LEFT JOIN bodega bd ON bd.id_bodega = mi.id_bodega_destino
 LEFT JOIN usuario u ON u.id_usuario = mi.id_usuario
 LEFT JOIN usuario ua ON ua.id_usuario = mi.id_usuario_autorizador;
 
-
 CREATE OR REPLACE VIEW v_documentos_compra_proveedor AS
 SELECT
     dcp.id_documento_compra_proveedor,
@@ -4342,7 +3720,6 @@ SELECT
 FROM documento_compra_proveedor dcp
 JOIN tipo_documento_compra_proveedor tdcp ON tdcp.id_tipo_documento_compra = dcp.id_tipo_documento_compra
 JOIN proveedor p ON p.id_proveedor = dcp.id_proveedor;
-
 
 CREATE OR REPLACE VIEW v_pagos_proveedor_documentos AS
 SELECT
@@ -4395,7 +3772,6 @@ COMMENT ON VIEW v_conciliacion_resumen IS 'Calcula diferencias y estado de conci
 
 COMMENT ON VIEW v_trazabilidad_documental IS 'Resume documentos de respaldo por contexto para auditoría y consultas. | Trazabilidad: RN-PB-010, RN-PB-112';
 
-
 COMMENT ON VIEW v_empleado_datos_laborales IS 'Calcula edad y antigüedad laboral desde fecha_nacimiento y fecha_ingreso, manteniendo esos datos como derivados y no como columnas base. | Trazabilidad: RN-PB-006, RN-PB-101, RN-PB-105, RN-PB-108';
 
 COMMENT ON VIEW v_reporte_movimientos_inventario IS 'Vista de consulta para reportar movimientos de inventario con tipo parametrizado, material, bodegas y usuarios asociados. | Trazabilidad: RN-PB-067, RN-PB-068, RN-PB-069, RN-PB-070, RN-PB-106, RN-PB-107, RN-PB-108';
@@ -4403,6 +3779,5 @@ COMMENT ON VIEW v_reporte_movimientos_inventario IS 'Vista de consulta para repo
 COMMENT ON VIEW v_documentos_compra_proveedor IS 'Vista de consulta para documentos comerciales de proveedor, incluyendo facturas proforma, órdenes de compra y documentos equivalentes. | Trazabilidad: RN-PB-010, RN-PB-078, RN-PB-079, RN-PB-082, RN-PB-108';
 
 COMMENT ON VIEW v_pagos_proveedor_documentos IS 'Vista que permite consultar pagos de proveedor asignados a facturas de compra o a documentos preliminares de compra. | Trazabilidad: RN-PB-082, RN-PB-093, RN-PB-108';
-
 
 COMMIT;
