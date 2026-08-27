@@ -122,7 +122,6 @@ const TasksPage = () => {
   };
   return (
     <div className="space-y-6 relative">
-      {}
       {toast && (
         <div className={`fixed top-6 right-6 z-[100] px-4 py-3 rounded-lg shadow-lg border animate-in fade-in slide-in-from-top-4 flex items-center gap-3 ${
           toast.type === 'success' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'
@@ -133,7 +132,6 @@ const TasksPage = () => {
           <span className="text-sm font-semibold">{toast.message}</span>
         </div>
       )}
-      {}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Catálogo de Tarifas y Labores</h1>
@@ -156,7 +154,6 @@ const TasksPage = () => {
           </button>
         </div>
       </div>
-      {}
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
           <div className="flex items-center gap-2">
@@ -166,14 +163,12 @@ const TasksPage = () => {
             </h2>
           </div>
         </div>
-        {}
         {loading && (
           <div className="flex flex-col items-center justify-center py-20 gap-3 text-gray-400">
             <Loader2 size={32} className="animate-spin text-[#ea580c]" />
             <p className="text-sm font-medium">Cargando catálogo...</p>
           </div>
         )}
-        {}
         {!loading && loadErr && (
           <div className="flex flex-col items-center justify-center py-16 gap-3 text-red-500">
             <AlertCircle size={32} />
@@ -183,7 +178,6 @@ const TasksPage = () => {
             </button>
           </div>
         )}
-        {}
         {!loading && !loadErr && (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -243,7 +237,6 @@ const TasksPage = () => {
           </div>
         )}
       </div>
-      {}
       {createOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
           style={{ backgroundColor: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(2px)' }}
@@ -305,7 +298,6 @@ const TasksPage = () => {
           </div>
         </div>
       )}
-      {}
       {editOpen && editingTarea && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
           style={{ backgroundColor: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(2px)' }}

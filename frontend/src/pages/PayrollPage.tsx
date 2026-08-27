@@ -145,7 +145,6 @@ const PayrollPage = () => {
   };
   return (
     <div className="space-y-6 relative">
-      {}
       {toast && (
         <div className={`fixed top-6 right-6 z-[100] px-4 py-3 rounded-lg shadow-lg border animate-in fade-in slide-in-from-top-4 flex items-center gap-3 ${
           toast.type === 'success' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'
@@ -154,7 +153,6 @@ const PayrollPage = () => {
           <span className="text-sm font-semibold">{toast.message}</span>
         </div>
       )}
-      {}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <div>
@@ -172,7 +170,6 @@ const PayrollPage = () => {
             </span>
           )}
         </div>
-        {}
         {!nominaCerrada && records.length === 0 && !nominaSimulada && (
            <button
             onClick={handleSimular}
@@ -192,7 +189,6 @@ const PayrollPage = () => {
           </button>
         )}
       </div>
-      {}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm col-span-1 flex flex-col justify-center">
           <div className="flex items-center gap-2 mb-3 text-gray-800">
@@ -238,14 +234,12 @@ const PayrollPage = () => {
           </div>
         </div>
       </div>
-      {}
       {loadError && (
         <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
           <AlertCircle size={18} className="shrink-0" />
           <span>{loadError}</span>
         </div>
       )}
-      {}
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden relative min-h-[200px]">
         {(loading || simulating || approving) && (
           <div className="absolute inset-0 bg-white/70 backdrop-blur-[1px] z-10 flex flex-col items-center justify-center">
@@ -339,7 +333,6 @@ const PayrollPage = () => {
           )
         )}
       </div>
-      {}
       {detailModalOpen && selectedWorker && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -401,7 +394,6 @@ const PayrollPage = () => {
           </div>
         </div>
       )}
-      {}
       {confirmModalOpen && (
         <div
           className="fixed inset-0 z-[60] flex items-center justify-center p-4"

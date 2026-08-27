@@ -159,7 +159,6 @@ const ProductivityPage = () => {
   const totalAcumulado = records.reduce((sum, r) => sum + Number(r.monto_trato ?? 0), 0);
   return (
     <div className="space-y-6 relative">
-      {}
       {toast && (
         <div className={`fixed top-6 right-6 z-[100] max-w-sm px-4 py-3 rounded-lg shadow-lg border animate-in fade-in slide-in-from-top-4 flex items-start gap-3 ${
           toast.type === 'success' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'
@@ -170,7 +169,6 @@ const ProductivityPage = () => {
           <span className="text-sm font-semibold leading-snug">{toast.message}</span>
         </div>
       )}
-      {}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Registro de Productividad</h1>
@@ -185,7 +183,6 @@ const ProductivityPage = () => {
           <RefreshCw size={16} className={(loadingSelectors || loadingTable) ? 'animate-spin' : ''} />
         </button>
       </div>
-      {}
       {selectorErr && (
         <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
           <AlertCircle size={18} className="shrink-0" />
@@ -195,7 +192,6 @@ const ProductivityPage = () => {
           </button>
         </div>
       )}
-      {}
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
         <div className="flex items-center gap-2 px-6 py-4 border-b border-gray-200 bg-gray-50">
           <Hammer size={18} className="text-[#ea580c]" />
@@ -204,14 +200,12 @@ const ProductivityPage = () => {
         </div>
         <form onSubmit={handleSubmit} className="p-6">
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
-            {}
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1.5">Fecha</label>
               <input type="date" value={fecha}
                 onChange={e => setFecha(e.target.value)} disabled={saving}
                 className="w-full h-10 px-3 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#ea580c]/30 focus:border-[#ea580c] transition disabled:opacity-50" />
             </div>
-            {}
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                 Operario <span className="text-red-500">*</span>
@@ -229,7 +223,6 @@ const ProductivityPage = () => {
                 ))}
               </select>
             </div>
-            {}
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                 Labor Realizada <span className="text-red-500">*</span>
@@ -247,7 +240,6 @@ const ProductivityPage = () => {
                 ))}
               </select>
             </div>
-            {}
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                 Cantidad <span className="text-red-500">*</span>
@@ -255,14 +247,12 @@ const ProductivityPage = () => {
               <input type="number" min={1} step={1} placeholder="Ej. 5"
                 value={cantidad} onChange={e => setCantidad(e.target.value)} disabled={saving}
                 className="w-full h-10 px-3 border border-gray-300 rounded-lg text-sm text-gray-900 text-center focus:outline-none focus:ring-2 focus:ring-[#ea580c]/30 focus:border-[#ea580c] transition font-semibold disabled:opacity-50" />
-              {}
               {montoPreview !== null && (
                 <p className="text-xs text-emerald-600 font-semibold mt-1 text-center">
                   ≈ {formatCLP(montoPreview)}
                 </p>
               )}
             </div>
-            {}
             <div>
               <button type="submit" disabled={saving || loadingSelectors}
                 className="w-full h-10 flex items-center justify-center gap-2 rounded-lg bg-[#ea580c] text-white text-sm font-semibold shadow-sm hover:bg-orange-600 disabled:opacity-60 active:scale-95 transition-all">
@@ -272,7 +262,6 @@ const ProductivityPage = () => {
               </button>
             </div>
           </div>
-          {}
           {formError && (
             <div className="mt-4 flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
               <AlertCircle size={15} className="shrink-0" />{formError}
@@ -280,7 +269,6 @@ const ProductivityPage = () => {
           )}
         </form>
       </div>
-      {}
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
           <div className="flex items-center gap-2">
@@ -295,14 +283,12 @@ const ProductivityPage = () => {
             </div>
           )}
         </div>
-        {}
         {loadingTable && (
           <div className="flex items-center justify-center py-12 gap-3 text-gray-400">
             <Loader2 size={24} className="animate-spin text-[#ea580c]" />
             <span className="text-sm">Cargando historial...</span>
           </div>
         )}
-        {}
         {!loadingTable && tableErr && (
           <div className="flex flex-col items-center justify-center py-12 gap-3 text-red-500">
             <AlertCircle size={28} />
@@ -313,7 +299,6 @@ const ProductivityPage = () => {
             </button>
           </div>
         )}
-        {}
         {!loadingTable && !tableErr && (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">

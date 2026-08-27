@@ -173,7 +173,6 @@ const ClientsPage = () => {
   const clientName = (c: Client) => c.razon_social ?? c.rut_cliente;
   return (
     <div className="space-y-6 relative">
-      {}
       {toast && (
         <div className={`fixed top-6 right-6 z-[100] px-4 py-3 rounded-lg shadow-lg border animate-in fade-in slide-in-from-top-4 flex items-center gap-3 ${toast.type === 'success' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'
           }`}>
@@ -181,7 +180,6 @@ const ClientsPage = () => {
           <span className="text-sm font-semibold">{toast.message}</span>
         </div>
       )}
-      {}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Directorio de Clientes</h1>
@@ -203,9 +201,7 @@ const ClientsPage = () => {
           </button>
         </div>
       </div>
-      {}
       <div className="flex items-center gap-4">
-        {}
         <div className="relative flex-1 max-w-sm">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
@@ -225,7 +221,6 @@ const ClientsPage = () => {
             </button>
           )}
         </div>
-        {}
         <label
           id="toggle-solo-deudores"
           className="flex items-center gap-2.5 cursor-pointer select-none"
@@ -242,14 +237,12 @@ const ClientsPage = () => {
           </div>
           <span className="text-sm font-medium text-gray-700">Solo morosos</span>
         </label>
-        {}
         {!tableLoading && (
           <span className="text-xs text-gray-400 ml-auto font-medium">
             {meta.total} resultado{meta.total !== 1 ? 's' : ''}
           </span>
         )}
       </div>
-      {}
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden min-h-[300px] relative">
         {tableLoading && (
           <div className="absolute inset-0 bg-white/70 backdrop-blur-[1px] z-10 flex flex-col items-center justify-center">
@@ -317,7 +310,6 @@ const ClientsPage = () => {
             </tbody>
           </table>
         </div>
-        {}
         <div className="flex items-center justify-between px-6 py-3 border-t border-gray-200">
           <p className="text-xs text-gray-500">{meta.total > 0 ? `${meta.total} clientes` : ''}</p>
           <div className="flex items-center gap-1">
@@ -347,7 +339,6 @@ const ClientsPage = () => {
           </div>
         </div>
       </div>
-      {}
       {createModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
           style={{ backgroundColor: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(2px)' }}
@@ -424,7 +415,6 @@ const ClientsPage = () => {
           </div>
         </div>
       )}
-      {}
       {drawerOpen && (
         <div className="fixed inset-0 z-40 bg-black/40" style={{ backdropFilter: 'blur(2px)' }} onClick={closeDrawer} />
       )}
@@ -467,7 +457,6 @@ const ClientsPage = () => {
             </div>
           ) : history ? (
             <>
-              {}
               <section>
                 <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
                   Datos de Contacto
@@ -487,7 +476,6 @@ const ClientsPage = () => {
                   ))}
                 </div>
               </section>
-              {}
               <section>
                 <div className="flex items-center gap-2 mb-3">
                   <FileText size={14} className="text-[#ea580c]" />
@@ -528,7 +516,6 @@ const ClientsPage = () => {
                   <p className="text-sm text-gray-400 py-3 text-center">Sin notas de venta asociadas.</p>
                 )}
               </section>
-              {}
               <section>
                 <div className="flex items-center gap-2 mb-3">
                   <CreditCard size={14} className="text-[#ea580c]" />

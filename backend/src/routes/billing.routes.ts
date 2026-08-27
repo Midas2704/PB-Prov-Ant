@@ -15,13 +15,13 @@ router.get('/quotations',              requirePermission('finanzas','leer'),    
 router.post('/quotations',             requirePermission('finanzas','crear'),   createQuotation);
 router.get('/quotations/:id',          requirePermission('finanzas','leer'),    getQuotation);
 router.put('/quotations/:id',          requirePermission('finanzas','editar'),  updateQuotation);
-router.post('/quotations/:id/approve', requirePermission('finanzas','editar'),  approveQuotation);
+router.post('/quotations/:id/approve', requirePermission('finanzas','aprobar'), approveQuotation);
 router.post('/quotations/:id/convert', requirePermission('finanzas','crear'),   convertQuotationToSalesOrder);
 router.get('/sales-orders',                   requirePermission('finanzas','leer'),    listSalesOrders);
 router.post('/sales-orders',                  requirePermission('finanzas','crear'),   createSalesOrder);
 router.get('/sales-orders/:id',               requirePermission('finanzas','leer'),    getSalesOrder);
 router.patch('/sales-orders/:id/status',      requirePermission('finanzas','editar'),  updateSalesOrderStatus);
-router.patch('/sales-orders/:id/discount',    requirePermission('finanzas','editar'),  applyDiscount);
+router.patch('/sales-orders/:id/discount',    requirePermission('finanzas','aprobar'), applyDiscount);
 router.post('/sales-orders/:id/void',         requirePermission('finanzas','eliminar'),voidSalesOrder);
 router.patch('/sales-orders/:id/link-document', requirePermission('finanzas','editar'), linkDocument);
 router.get('/exchange-rate', requirePermission('finanzas','leer'), getExchangeRate);

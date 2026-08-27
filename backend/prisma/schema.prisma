@@ -1,10 +1,8 @@
-// ============================================================
 // Puertas Blindadas ERP — MÓDULO INDEPENDIENTE DE FINANZAS Y RRHH
 // Schema Prisma desacoplado — Fase 1: Limpia de Casa
 //
 // Generador de cliente:  npx prisma generate
 // Push a la BD limpia:   npx prisma db push
-// ============================================================
 
 generator client {
   provider = "prisma-client-js"
@@ -24,9 +22,7 @@ datasource db {
   schemas   = ["pb_finanzas_rrhh"]
 }
 
-// ============================================================
 // SUBMÓDULO A: SEGURIDAD INTERNA Y AUDITORÍA
-// ============================================================
 
 /// Perfiles de acceso del sistema (Administrador, Contador, etc.)
 model Perfil {
@@ -71,9 +67,7 @@ model LogAuditoria {
   @@schema("pb_finanzas_rrhh")
 }
 
-// ============================================================
 // SUBMÓDULO B: FINANZAS Y CONTROL DE CRÉDITO
-// ============================================================
 
 /// Directorio de clientes del módulo financiero (PK por RUT)
 model ClienteFinanciero {
@@ -186,9 +180,7 @@ model PagoCliente {
   @@schema("pb_finanzas_rrhh")
 }
 
-// ============================================================
 // SUBMÓDULO C: RECURSOS HUMANOS
-// ============================================================
 
 /// Nómina de operarios (soldadores, pintores, instaladores, etc.)
 model Operario {

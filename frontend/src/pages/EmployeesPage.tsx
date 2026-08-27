@@ -146,7 +146,6 @@ const EmployeesPage = () => {
   };
   return (
     <div className="space-y-6 relative">
-      {}
       {toast && (
         <div className={`fixed top-6 right-6 z-[100] px-4 py-3 rounded-lg shadow-lg border animate-in fade-in slide-in-from-top-4 flex items-center gap-3 ${
           toast.type === 'success'
@@ -159,7 +158,6 @@ const EmployeesPage = () => {
           <span className="text-sm font-semibold">{toast.message}</span>
         </div>
       )}
-      {}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Directorio de Personal</h1>
@@ -185,7 +183,6 @@ const EmployeesPage = () => {
           </button>
         </div>
       </div>
-      {}
       <div className="grid grid-cols-3 gap-4">
         {[
           { label: 'Total en Nómina',     value: String(kpis.total) },
@@ -198,9 +195,7 @@ const EmployeesPage = () => {
           </div>
         ))}
       </div>
-      {}
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
-        {}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
           <div className="flex items-center gap-2">
             <Users size={18} className="text-[#ea580c]" />
@@ -217,14 +212,12 @@ const EmployeesPage = () => {
             />
           </div>
         </div>
-        {}
         {loading && (
           <div className="flex flex-col items-center justify-center py-20 gap-3 text-gray-400">
             <Loader2 size={32} className="animate-spin text-[#ea580c]" />
             <p className="text-sm font-medium">Cargando directorio desde Neon...</p>
           </div>
         )}
-        {}
         {!loading && loadError && (
           <div className="flex flex-col items-center justify-center py-16 gap-3 text-red-500">
             <AlertCircle size={32} />
@@ -237,7 +230,6 @@ const EmployeesPage = () => {
             </button>
           </div>
         )}
-        {}
         {!loading && !loadError && (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -323,7 +315,6 @@ const EmployeesPage = () => {
           </div>
         )}
       </div>
-      {}
       {modalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -334,7 +325,6 @@ const EmployeesPage = () => {
             className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md flex flex-col max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
           >
-            {}
             <div className="flex items-center justify-between px-6 py-5 border-b border-gray-200 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center">
@@ -352,7 +342,6 @@ const EmployeesPage = () => {
                 <X size={18} />
               </button>
             </div>
-            {}
             <form id="form-empleado" onSubmit={handleSubmit} className="px-6 py-5 space-y-4 overflow-y-auto">
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1.5">
@@ -419,7 +408,6 @@ const EmployeesPage = () => {
                   </p>
                 )}
               </div>
-              {}
               {formError && (
                 <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
                   <AlertCircle size={16} className="text-red-500 shrink-0" />
@@ -427,7 +415,6 @@ const EmployeesPage = () => {
                 </div>
               )}
             </form>
-            {}
             <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 shrink-0 rounded-b-2xl">
               <button
                 type="button"

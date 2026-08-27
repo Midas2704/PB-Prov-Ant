@@ -50,8 +50,8 @@ const MainLayout = () => {
   const userString = localStorage.getItem('user');
   const user = userString
     ? JSON.parse(userString)
-    : { nombre_usuario: 'Usuario', nombre_perfil: 'Perfil' };
-  const initials = (user.nombre_usuario || user.username || 'US').substring(0, 2).toUpperCase();
+    : { nombre_completo: 'Usuario', nombre_perfil: 'Perfil' };
+  const initials = (user.nombre_completo || 'US').substring(0, 2).toUpperCase();
   const handleLogout = async () => {
     try { await api.post('/auth/logout'); } catch {  }
     localStorage.removeItem('token');
@@ -60,9 +60,7 @@ const MainLayout = () => {
   };
   return (
     <div className="flex h-screen bg-slate-50 text-slate-800">
-      {}
       <aside className="w-[264px] bg-[#111111] flex flex-col fixed h-full z-20 border-r border-white/5">
-        {}
         <div className="px-5 py-5 flex items-center gap-3 border-b border-white/8">
           <div className="w-8 h-8 rounded-lg bg-[#ea580c] flex items-center justify-center shrink-0"
             dangerouslySetInnerHTML={{ __html: SVG.card }} />
@@ -71,7 +69,6 @@ const MainLayout = () => {
             <p className="text-[10px] text-white/30 leading-tight tracking-wide">ERP Financiero</p>
           </div>
         </div>
-        {}
         <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
           <NavItem to="/" icon={SVG.home} label="Dashboard" navigate={navigate} />
           <SideSection label="Finanzas" />
@@ -87,14 +84,13 @@ const MainLayout = () => {
           <SideSection label="Compras" />
           <NavItem to="/suppliers" icon={SVG.truck} label="Directorio de Proveedores" navigate={navigate} />
         </nav>
-        {}
         <div className="p-3 border-t border-white/8">
           <div className="flex items-center gap-3 px-2 py-2">
             <div className="w-8 h-8 rounded-full bg-orange-500/15 text-orange-400 flex items-center justify-center text-xs font-bold shrink-0">
               {initials}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-zinc-300 truncate">{user.nombre_usuario || user.username}</p>
+              <p className="text-xs font-semibold text-zinc-300 truncate">{user.nombre_completo}</p>
               <p className="text-[10px] text-zinc-500 truncate">{user.nombre_perfil || 'Usuario'}</p>
             </div>
             <button
@@ -106,13 +102,10 @@ const MainLayout = () => {
           </div>
         </div>
       </aside>
-      {}
       <div className="flex-1 ml-[264px] flex flex-col h-full overflow-hidden">
-        {}
         <header className="h-14 flex items-center justify-between px-8 bg-white border-b border-slate-200 shrink-0">
           <div />
           <div className="flex items-center gap-3">
-            {}
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
                 dangerouslySetInnerHTML={{ __html: SVG.search }} />
@@ -122,13 +115,11 @@ const MainLayout = () => {
                 className="h-8 w-52 pl-8 pr-3 rounded-lg border border-gray-200 bg-gray-50 text-xs text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition-shadow"
               />
             </div>
-            {}
             <div className="w-8 h-8 rounded-full bg-orange-50 text-[#ea580c] flex items-center justify-center font-bold text-xs border border-orange-100 shrink-0">
               {initials}
             </div>
           </div>
         </header>
-        {}
         <main className="flex-1 overflow-auto bg-slate-50 p-8">
           <Outlet />
         </main>

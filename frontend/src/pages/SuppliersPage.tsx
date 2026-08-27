@@ -129,7 +129,6 @@ const SuppliersPage = () => {
   };
   return (
     <div className="space-y-6 relative">
-      {}
       {toast && (
         <div className={`fixed top-6 right-6 z-[100] px-4 py-3 rounded-lg shadow-lg border animate-in fade-in slide-in-from-top-4 flex items-center gap-3 ${
           toast.type === 'success' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'
@@ -138,13 +137,11 @@ const SuppliersPage = () => {
           <span className="text-sm font-semibold">{toast.message}</span>
         </div>
       )}
-      {}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Proveedores y Compras</h1>
           <p className="text-sm text-gray-500 mt-0.5">Gestión de suministros y cuentas por pagar</p>
         </div>
-        {}
         <div className="flex p-1 bg-gray-200 rounded-lg">
           <button
             onClick={() => setActiveTab('proveedores')}
@@ -164,7 +161,6 @@ const SuppliersPage = () => {
           </button>
         </div>
       </div>
-      {}
       {activeTab === 'proveedores' && (
         <div className="animate-in fade-in slide-in-from-bottom-2">
           <div className="flex items-center justify-between mb-4">
@@ -217,7 +213,6 @@ const SuppliersPage = () => {
           </div>
         </div>
       )}
-      {}
       {activeTab === 'facturas' && (
         <div className="animate-in fade-in slide-in-from-bottom-2">
           <div className="flex items-center justify-between mb-4">
@@ -274,7 +269,6 @@ const SuppliersPage = () => {
           </div>
         </div>
       )}
-      {}
       {supplierModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm" onClick={closeSupplierModal}>
           <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md flex flex-col" onClick={e => e.stopPropagation()}>
@@ -319,7 +313,6 @@ const SuppliersPage = () => {
           </div>
         </div>
       )}
-      {}
       {invoiceModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm" onClick={closeInvoiceModal}>
           <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md flex flex-col" onClick={e => e.stopPropagation()}>

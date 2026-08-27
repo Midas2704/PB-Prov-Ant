@@ -106,7 +106,6 @@ const DashboardPage = () => {
   };
   return (
     <>
-      {}
       <div className="flex gap-6 mb-6">
         <div className="flex flex-col">
           <span className="text-xs font-bold text-gray-500">UF</span>
@@ -121,9 +120,7 @@ const DashboardPage = () => {
           <span className="text-sm font-bold text-gray-900">{indicadores?.euro ? `$${indicadores.euro.toLocaleString('es-CL')}` : '...'}</span>
         </div>
       </div>
-      {}
       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-5 mb-8">
-        {}
         <div className={`border border-gray-200 rounded-lg bg-white p-5 flex flex-col shadow-sm ${loading ? 'animate-pulse' : ''}`}>
           <div className="flex justify-between items-start">
             <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${loading ? 'bg-gray-200' : 'bg-blue-50'}`}>
@@ -140,7 +137,6 @@ const DashboardPage = () => {
             <p className="text-xs text-gray-500 mt-1">{metrics.empresas} empresas</p>
           </div>
         </div>
-        {}
         <div className={`border border-gray-200 rounded-lg bg-white p-5 flex flex-col shadow-sm border-l-4 border-l-red-500 ${loading ? 'animate-pulse' : ''}`}>
           <div className="flex justify-between items-start">
             <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${loading ? 'bg-gray-200' : 'bg-red-50'}`}>
@@ -156,7 +152,6 @@ const DashboardPage = () => {
             <p className="text-xs text-gray-500 mt-1">Deuda Total Activa</p>
           </div>
         </div>
-        {}
         <div className={`border border-gray-200 rounded-lg bg-white p-5 flex flex-col shadow-sm border-l-4 border-l-green-500 ${loading ? 'animate-pulse' : ''}`}>
           <div className="flex justify-between items-start">
             <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${loading ? 'bg-gray-200' : 'bg-green-50'}`}>
@@ -172,7 +167,6 @@ const DashboardPage = () => {
             <p className="text-xs text-gray-500 mt-1">Total Pagado</p>
           </div>
         </div>
-        {}
         <div className={`border border-gray-200 rounded-lg bg-white p-5 flex flex-col shadow-sm ${loading ? 'animate-pulse' : ''}`}>
           <div className="flex justify-between items-start">
             <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${loading ? 'bg-gray-200' : 'bg-orange-50'}`}>
@@ -188,7 +182,6 @@ const DashboardPage = () => {
             <p className="text-xs text-gray-500 mt-1">{metrics.totalClientes > 0 ? Math.round((metrics.morosos/metrics.totalClientes)*100) : 0}% de la cartera</p>
           </div>
         </div>
-        {}
         <div className={`border border-gray-200 rounded-lg bg-white p-5 flex flex-col shadow-sm ${loading ? 'animate-pulse' : ''}`}>
           <div className="flex justify-between items-start">
             <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${loading ? 'bg-gray-200' : 'bg-purple-50'}`}>
@@ -205,7 +198,6 @@ const DashboardPage = () => {
           </div>
         </div>
       </div>
-      {}
       <div className="border border-gray-200 rounded-lg bg-white overflow-hidden shadow-sm">
         <div className="flex justify-between items-center p-6 border-b border-gray-200">
           <h2 className="text-base font-semibold text-gray-900">Últimas Operaciones</h2>

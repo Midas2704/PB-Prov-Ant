@@ -8,13 +8,13 @@ import { Prisma } from '@prisma/client';
 const BCRYPT_SALT_ROUNDS = 12;
 const PERMISOS_POR_PERFIL: Record<string, string[]> = {
   Gerencia: [
-    'finanzas:leer', 'finanzas:crear', 'finanzas:editar', 'finanzas:eliminar',
+    'finanzas:leer', 'finanzas:crear', 'finanzas:editar', 'finanzas:eliminar', 'finanzas:aprobar',
     'rrhh:leer',     'rrhh:crear',     'rrhh:editar',     'rrhh:eliminar',
     'tesoreria:leer','tesoreria:crear','tesoreria:editar','tesoreria:validar',
     'admin:leer',    'admin:crear',    'admin:editar',
   ],
   Administrador: [
-    'finanzas:leer', 'finanzas:crear', 'finanzas:editar', 'finanzas:eliminar',
+    'finanzas:leer', 'finanzas:crear', 'finanzas:editar', 'finanzas:eliminar', 'finanzas:aprobar',
     'rrhh:leer',     'rrhh:crear',     'rrhh:editar',     'rrhh:eliminar',
     'tesoreria:leer','tesoreria:crear','tesoreria:editar','tesoreria:validar',
     'admin:leer',    'admin:crear',    'admin:editar',
@@ -37,7 +37,7 @@ const PERMISOS_POR_PERFIL: Record<string, string[]> = {
   ],
 };
 function resolvePermisos(nombrePerfil: string): string[] {
-  return PERMISOS_POR_PERFIL[nombrePerfil] ?? ['finanzas:leer'];
+  return PERMISOS_POR_PERFIL[nombrePerfil] ?? [];
 }
 export function isGerencial(nombrePerfil: string): boolean {
   return ['Gerencia', 'Administrador'].includes(nombrePerfil);
@@ -89,6 +89,14 @@ export async function login(req: Request, res: Response): Promise<void> {
       });
       return;
     }
+    if (usuario.perfil && !usuario.perfil.activo) {
+      res.status(403).json({
+        success: false,
+        code: 'PROFILE_INACTIVE',
+        message: 'El perfil asociado a la cuenta está inactivo.',
+      });
+      return;
+    }
     const passwordValida = await bcrypt.compare(password, usuario.password_hash);
     if (!passwordValida) {
       res.status(401).json({
@@ -109,7 +117,8 @@ export async function login(req: Request, res: Response): Promise<void> {
     const token = jwt.sign(payload, config.jwt.secret, {
       expiresIn: config.jwt.expiresIn as `${number}${'s' | 'm' | 'h' | 'd'}`,
     });
-    const expiracion = new Date(Date.now() + 8 * 60 * 60 * 1000); 
+    const { exp } = jwt.decode(token) as { exp: number };
+    const expiracion = new Date(exp * 1000);
     res.status(200).json({
       success: true,
       message: 'Login exitoso.',

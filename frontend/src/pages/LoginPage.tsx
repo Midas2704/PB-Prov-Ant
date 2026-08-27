@@ -9,8 +9,8 @@ interface LoginResponse {
     expira_en: string;
     usuario: {
       id_usuario: number;
-      username: string;
-      nombre_usuario: string;
+      rut_usuario: string;
+      nombre_completo: string;
       correo: string;
       id_perfil: number;
       nombre_perfil: string | null;
@@ -53,8 +53,8 @@ const LoginPage = () => {
   const handleDemoAccess = () => {
     const mockUser = {
       id_usuario: 1,
-      username: 'demo',
-      nombre_usuario: 'Usuario Demo',
+      rut_usuario: 'demo',
+      nombre_completo: 'Usuario Demo',
       correo: 'demo@puertasblindadas.cl',
       id_perfil: 1,
       nombre_perfil: 'Administrador',
@@ -100,7 +100,6 @@ const LoginPage = () => {
               />
             </div>
           </div>
-          {}
           {errorMsg && (
             <div className="p-3 bg-red-50 border border-red-200 rounded-md">
               <p className="text-sm text-red-600 text-center font-medium">{errorMsg}</p>
@@ -119,13 +118,11 @@ const LoginPage = () => {
             ) : null}
             {loading ? 'Verificando...' : 'Iniciar Sesión'}
           </button>
-          {}
           <div className="flex items-center gap-3 my-1">
             <hr className="flex-1 border-gray-200" />
             <span className="text-xs text-gray-400 font-medium">o</span>
             <hr className="flex-1 border-gray-200" />
           </div>
-          {}
           <button
             type="button"
             onClick={handleDemoAccess}

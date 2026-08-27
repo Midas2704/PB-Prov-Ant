@@ -110,8 +110,6 @@ export async function updateQuotation(req: Request, res: Response): Promise<void
 export async function approveQuotation(req: Request, res: Response): Promise<void> {
   try {
     const id = req.params.id;
-    const perfil = (req.user as any)?.nombre_perfil ?? '';
-    if (!ROLES_DESCUENTO.includes(perfil)) { res.status(403).json({ success: false, code: 'RBAC_FORBIDDEN', message: 'Solo Gerencia o Administrador pueden aprobar cotizaciones.' }); return; }
     const cot = await queryRaspOne<{estado:string}>(`SELECT estado FROM cotizacion WHERE id_cotizacion=$1`, [id]);
     if (!cot) { res.status(404).json({ success: false, code: 'NOT_FOUND' }); return; }
     if (cot.estado === 'APROBADA') { res.status(409).json({ success: false, code: 'ALREADY_APPROVED' }); return; }
@@ -238,8 +236,6 @@ export async function updateSalesOrderStatus(req: Request, res: Response): Promi
 }
 export async function applyDiscount(req: Request, res: Response): Promise<void> {
   try {
-    const perfil = (req.user as any)?.nombre_perfil ?? '';
-    if (!ROLES_DESCUENTO.includes(perfil)) { res.status(403).json({ success: false, code: 'RBAC_FORBIDDEN', message: 'Solo Gerencia o Administrador pueden aplicar descuentos.' }); return; }
     const id = BigInt(req.params.id);
     const { descuento_monto, descuento_pct, motivo } = req.body;
     const nv = await prisma.notaVenta.findUnique({ where: { id_nota_venta: id } });

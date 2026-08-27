@@ -350,7 +350,6 @@ const BillingPage = () => {
   const montoTotal = netoConDescuento + montoIva;
   return (
     <div className="space-y-6 relative">
-      {}
       {toast && (
         <div className={`fixed top-6 right-6 z-[100] px-4 py-3 rounded-lg shadow-lg border animate-in fade-in slide-in-from-top-4 flex items-center gap-3 ${
           toast.type === 'success' ? 'bg-green-50 border-green-200 text-green-800' :
@@ -363,7 +362,6 @@ const BillingPage = () => {
           <span className="text-sm font-semibold">{toast.message}</span>
         </div>
       )}
-      {}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Ventas y Facturación</h1>
@@ -377,7 +375,6 @@ const BillingPage = () => {
           Nueva Cotización
         </button>
       </div>
-      {}
       <div className="grid grid-cols-3 gap-4">
         {[
           { label: 'Total Registros', value: tableLoading ? '—' : String(meta.total) },
@@ -390,7 +387,6 @@ const BillingPage = () => {
           </div>
         ))}
       </div>
-      {}
       <div className="flex items-center gap-6 border-b border-gray-200">
         <button
           onClick={() => { setActiveTab('COTIZACIONES'); setPage(1); }}
@@ -411,7 +407,6 @@ const BillingPage = () => {
           )}
         </button>
       </div>
-      {}
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden min-h-[300px] relative">
         {tableLoading && (
           <div className="absolute inset-0 bg-white/70 backdrop-blur-[1px] z-10 flex flex-col items-center justify-center">
@@ -553,7 +548,6 @@ const BillingPage = () => {
             </tbody>
           </table>
         </div>
-        {}
         <div className="flex items-center justify-between px-6 py-3 border-t border-gray-200 bg-white">
           <p className="text-xs text-gray-500">
             {meta.total > 0 ? `${meta.total} registros en total` : ''}
@@ -590,11 +584,9 @@ const BillingPage = () => {
           </div>
         </div>
       </div>
-      {}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(2px)' }}>
           <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
-            {}
             <div className="flex items-center justify-between px-6 py-5 border-b border-gray-200 shrink-0 bg-gray-50 rounded-t-2xl">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center border border-orange-100">
@@ -609,7 +601,6 @@ const BillingPage = () => {
                 <X size={18} />
               </button>
             </div>
-            {}
             <form id="form-venta" onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
               {loadingDependencies ? (
                 <div className="flex flex-col items-center justify-center py-12">
@@ -618,7 +609,6 @@ const BillingPage = () => {
                 </div>
               ) : (
                 <>
-                  {}
                   <div className="grid grid-cols-2 gap-5">
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 mb-1.5">
@@ -650,7 +640,6 @@ const BillingPage = () => {
                       </select>
                     </div>
                   </div>
-                  {}
                   {fallbackWarning && (
                     <div className="flex items-start gap-2 bg-yellow-50 border border-yellow-200 p-3 rounded-lg">
                       <AlertTriangle size={16} className="text-yellow-600 mt-0.5 shrink-0" />
@@ -659,7 +648,6 @@ const BillingPage = () => {
                       </p>
                     </div>
                   )}
-                  {}
                   <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
                     <div className="flex items-center justify-between px-4 py-3 bg-gray-50 border-b border-gray-200">
                       <h3 className="text-xs font-bold text-gray-700 uppercase tracking-wide">
@@ -670,7 +658,6 @@ const BillingPage = () => {
                       </button>
                     </div>
                     <div className="p-4 space-y-3 bg-gray-50/50">
-                      {}
                       <div className="grid grid-cols-12 gap-3 px-1">
                         <span className="col-span-6 text-xs text-gray-500 font-semibold uppercase">Producto del Catálogo</span>
                         <span className="col-span-2 text-xs text-gray-500 font-semibold uppercase text-center">Cant.</span>
@@ -721,9 +708,7 @@ const BillingPage = () => {
                       ))}
                     </div>
                   </div>
-                  {}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start mt-6">
-                    {}
                     <div className="bg-gray-50 rounded-xl p-4 border border-gray-200 space-y-4">
                       <h3 className="text-xs font-bold text-gray-700 uppercase tracking-wide flex items-center gap-2">
                         <Settings size={14} className="text-gray-500" /> Opciones Tributarias
@@ -743,7 +728,6 @@ const BillingPage = () => {
                         </div>
                       </div>
                     </div>
-                    {}
                     <div className="bg-orange-50/50 rounded-xl p-4 border border-orange-100/50 shadow-sm">
                       <div className="space-y-2 mb-4 text-sm">
                         <div className="flex justify-between text-gray-600 font-medium"><span>Subtotal Neto:</span> <span>{formatCLP(montoNeto)}</span></div>
@@ -757,7 +741,6 @@ const BillingPage = () => {
                         <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Total a Cobrar</span>
                         <span className="text-3xl font-black text-[#ea580c] tracking-tight">{formatCLP(montoTotal)}</span>
                       </div>
-                      {}
                       {(form.moneda === 'USD' || form.moneda === 'EUR') && exchangeRate && (
                         <div className="mt-2 text-right text-xs text-gray-500 font-medium flex justify-end items-center gap-1">
                           Ref: {(montoTotal / exchangeRate.valor).toLocaleString('en-US', { style: 'currency', currency: form.moneda })}
@@ -774,7 +757,6 @@ const BillingPage = () => {
                 </>
               )}
             </form>
-            {}
             <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 shrink-0 rounded-b-2xl">
               <button type="button" onClick={closeModal} disabled={saving} className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors disabled:opacity-50">
                 Cancelar
@@ -786,11 +768,9 @@ const BillingPage = () => {
           </div>
         </div>
       )}
-      {}
       {manageModalOpen && selectedOrder && (
          <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(2px)' }}>
             <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
-               {}
                <div className="flex items-center justify-between px-6 py-5 border-b border-gray-200 bg-gray-50">
                  <div className="flex items-center gap-3">
                    <div className="w-9 h-9 rounded-lg bg-orange-100 flex items-center justify-center">
@@ -807,7 +787,6 @@ const BillingPage = () => {
                    <X size={18} />
                  </button>
                </div>
-               {}
                <div className="px-6 py-5 space-y-6">
                  {selectedOrder.estado_pago === 'ANULADO' || selectedOrder.estado_pago === 'CANCELADO' ? (
                    <div className="p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
@@ -819,7 +798,6 @@ const BillingPage = () => {
                    </div>
                  ) : (
                    <>
-                     {}
                      <div className="space-y-4">
                        <h3 className="text-sm font-semibold text-gray-800 border-b pb-2 border-gray-100">Folios Tributarios SII</h3>
                        <div>
@@ -855,7 +833,6 @@ const BillingPage = () => {
                          {savingFolios ? 'Guardando...' : 'Guardar Folios'}
                        </button>
                      </div>
-                     {}
                      <div className="pt-4 border-t border-red-100">
                        <h3 className="text-sm font-semibold text-red-600 mb-2">Zona de Peligro</h3>
                        <p className="text-xs text-gray-500 mb-3">La anulación de una venta es un proceso irreversible.</p>
