@@ -1,0 +1,258 @@
+// ============================================================
+// Puertas Blindadas ERP — MÓDULO INDEPENDIENTE DE FINANZAS Y RRHH
+// Schema Prisma desacoplado — Fase 1: Limpia de Casa
+//
+// Generador de cliente:  npx prisma generate
+// Push a la BD limpia:   npx prisma db push
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+generator erd {
+  provider                  = "prisma-erd-generator"
+  output                    = "./ERD.svg"
+  theme                     = "forest"
+  includeRelationFromFields = true
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_DIRECT")
+  schemas   = ["pb_finanzas_rrhh"]
+}
+
+// ============================================================
+// SUBMÓDULO A: SEGURIDAD INTERNA Y AUDITORÍA
+// ============================================================
+
+/// Perfiles de acceso del sistema (Administrador, Contador, etc.)
+model Perfil {
+  id_perfil      BigInt    @id @default(autoincrement())
+  nombre_perfil  String    @unique @db.VarChar(150)
+  descripcion    String?
+  activo         Boolean   @default(true)
+
+  // Relaciones
+  usuarios       Usuario[]
+
+  @@map("perfil")
+  @@schema("pb_finanzas_rrhh")
+}
+
+/// Usuarios internos del sistema ERP
+model Usuario {
+  id_usuario      BigInt  @id @default(autoincrement())
+  id_perfil       BigInt
+  rut_usuario     String  @unique @db.VarChar(12)
+  nombre_completo String  @db.VarChar(255)
+  correo          String  @db.VarChar(150)
+  password_hash   String  @db.VarChar(255)
+  activo          Boolean @default(true)
+
+  // Relaciones
+  perfil          Perfil  @relation(fields: [id_perfil], references: [id_perfil], onDelete: Restrict)
+
+  @@map("usuario")
+  @@schema("pb_finanzas_rrhh")
+}
+
+/// Registro inmutable de auditoría para todas las operaciones críticas
+model LogAuditoria {
+  id_log             BigInt   @id @default(autoincrement())
+  usuario_implicado  String   @db.VarChar(255)
+  tabla_afectada     String   @db.VarChar(100)
+  operacion          String   @db.VarChar(20)
+  fecha_registro     DateTime @default(now()) @db.Timestamp(6)
+
+  @@map("log_auditoria")
+  @@schema("pb_finanzas_rrhh")
+}
+
+// ============================================================
+// SUBMÓDULO B: FINANZAS Y CONTROL DE CRÉDITO
+// ============================================================
+
+/// Directorio de clientes del módulo financiero (PK por RUT)
+model ClienteFinanciero {
+  rut_cliente                String    @id @db.VarChar(12)
+  razon_social               String    @db.VarChar(255)
+  telefono_principal         String?   @db.VarChar(50)
+  correo_principal           String?   @db.VarChar(150)
+  tipo_cliente               String    @db.VarChar(50)
+  estado_cliente             String    @default("ACTIVO") @db.VarChar(50)
+  fecha_actualizacion_datos  DateTime? @default(now()) @db.Timestamp(6)
+
+  // Relaciones
+  fichas          FichaClienteFinanciero[]
+  cupos_credito   CupoCreditoCliente[]
+  notas_venta     NotaVenta[]
+  pagos           PagoCliente[]
+
+  @@map("cliente_financiero")
+  @@schema("pb_finanzas_rrhh")
+}
+
+/// Ficha de evaluación crediticia por cliente
+model FichaClienteFinanciero {
+  id_ficha        BigInt   @id @default(autoincrement())
+  rut_cliente     String   @db.VarChar(12)
+  fecha_creacion  DateTime @default(now()) @db.Timestamp(6)
+  observaciones   String?
+  estado_revision String?  @default("APROBADO") @db.VarChar(50)
+
+  // Relaciones
+  cliente         ClienteFinanciero @relation(fields: [rut_cliente], references: [rut_cliente], onDelete: Cascade)
+
+  @@map("ficha_clientefinanciero")
+  @@schema("pb_finanzas_rrhh")
+}
+
+/// Cupo de crédito aprobado por cliente con score de confianza
+model CupoCreditoCliente {
+  id_cupo         BigInt   @id @default(autoincrement())
+  rut_cliente     String   @db.VarChar(12)
+  cupo_aprobado   Decimal  @default(0.00) @db.Decimal(15, 2)
+  monto_utilizado Decimal  @default(0.00) @db.Decimal(15, 2)
+  score_confianza Int      @default(100)
+  vigencia        DateTime @db.Date
+  estado          String   @default("ACTIVO") @db.VarChar(50)
+
+  // Relaciones
+  cliente         ClienteFinanciero @relation(fields: [rut_cliente], references: [rut_cliente], onDelete: Restrict)
+
+  @@map("cupo_credito_cliente")
+  @@schema("pb_finanzas_rrhh")
+}
+
+/// Documento de venta principal. id_proyecto_externo es un campo desacoplado sin FK física.
+model NotaVenta {
+  id_nota_venta       BigInt   @id @default(autoincrement())
+  rut_cliente         String   @db.VarChar(12)
+  folio_factura       String?  @db.VarChar(50)
+  folio_guia_despacho String?  @db.VarChar(50)
+  fecha_emision       DateTime @default(now()) @db.Timestamp(6)
+  monto_neto          Decimal  @db.Decimal(15, 2)
+  monto_iva           Decimal  @db.Decimal(15, 2)
+  monto_total         Decimal  @db.Decimal(15, 2)
+  estado_pago         String   @default("CREADO") @db.VarChar(50)
+  /// Referencia externa desacoplada al módulo de Proyectos — sin FK física
+  id_proyecto_externo BigInt?
+
+  // Relaciones
+  cliente             ClienteFinanciero @relation(fields: [rut_cliente], references: [rut_cliente], onDelete: Restrict)
+  items               ItemNotaVenta[]
+  pagos               PagoCliente[]
+
+  @@map("nota_venta")
+  @@schema("pb_finanzas_rrhh")
+}
+
+/// Líneas de detalle de una nota de venta. id_producto_externo es desacoplado sin FK física.
+model ItemNotaVenta {
+  id_item                  BigInt  @id @default(autoincrement())
+  id_nota_venta            BigInt
+  /// Referencia externa desacoplada al módulo de Inventario — sin FK física
+  id_producto_externo      BigInt
+  cantidad                 Int
+  precio_unitario_pactado  Decimal @db.Decimal(15, 2)
+
+  // Relaciones
+  nota_venta               NotaVenta @relation(fields: [id_nota_venta], references: [id_nota_venta], onDelete: Cascade)
+
+  @@map("item_nota_venta")
+  @@schema("pb_finanzas_rrhh")
+}
+
+/// Registro de pagos recibidos de clientes
+model PagoCliente {
+  id_pago                   BigInt    @id @default(autoincrement())
+  rut_cliente               String    @db.VarChar(12)
+  id_nota_venta             BigInt
+  monto_pagado              Decimal   @db.Decimal(15, 2)
+  medio_pago                String    @db.VarChar(50)
+  fecha_pago                DateTime  @default(now()) @db.Timestamp(6)
+  estado_pago               String    @default("REGISTRADO") @db.VarChar(50)
+  cantidad_cuotas           Int?      @default(1)
+  fecha_vencimiento_documento DateTime? @db.Date
+
+  // Relaciones
+  cliente                   ClienteFinanciero @relation(fields: [rut_cliente], references: [rut_cliente], onDelete: Restrict)
+  nota_venta                NotaVenta         @relation(fields: [id_nota_venta], references: [id_nota_venta], onDelete: Restrict)
+
+  @@map("pago_cliente")
+  @@schema("pb_finanzas_rrhh")
+}
+
+// ============================================================
+// SUBMÓDULO C: RECURSOS HUMANOS
+// ============================================================
+
+/// Nómina de operarios (soldadores, pintores, instaladores, etc.)
+model Operario {
+  id_operario          BigInt   @id @default(autoincrement())
+  rut_operario         String   @unique @db.VarChar(12)
+  nombre_completo      String   @db.VarChar(255)
+  cargo                String   @db.VarChar(100)
+  sueldo_base_mensual  Decimal  @db.Decimal(15, 2)
+  activo               Boolean  @default(true)
+  fecha_ingreso        DateTime @default(now()) @db.Date
+
+  // Relaciones
+  productividades      ProductividadDiaria[]
+  remuneraciones       RemuneracionMensual[]
+
+  @@map("operario")
+  @@schema("pb_finanzas_rrhh")
+}
+
+/// Catálogo de tareas con su valor de trato unitario
+model TareaCatalogada {
+  id_tarea              BigInt  @id @default(autoincrement())
+  codigo_labor          String  @unique @db.VarChar(50)
+  descripcion           String  @db.VarChar(255)
+  valor_unitario_trato  Decimal @db.Decimal(15, 2)
+
+  // Relaciones
+  productividades       ProductividadDiaria[]
+
+  @@map("tarea_catalogada")
+  @@schema("pb_finanzas_rrhh")
+}
+
+/// Registro diario de producción por operario y tarea
+model ProductividadDiaria {
+  id_productividad  BigInt   @id @default(autoincrement())
+  id_operario       BigInt
+  id_tarea          BigInt
+  cantidad_realizada Int
+  fecha_labor       DateTime @default(now()) @db.Date
+  hora_captura      DateTime @default(now()) @db.Timestamp(6)
+
+  // Relaciones
+  operario          Operario        @relation(fields: [id_operario], references: [id_operario], onDelete: Restrict)
+  tarea             TareaCatalogada @relation(fields: [id_tarea], references: [id_tarea], onDelete: Restrict)
+
+  @@map("productividad_diaria")
+  @@schema("pb_finanzas_rrhh")
+}
+
+/// Liquidación mensual de sueldo por operario
+model RemuneracionMensual {
+  id_remuneracion     BigInt  @id @default(autoincrement())
+  id_operario         BigInt
+  mes_periodo         Int
+  anio_periodo        Int
+  total_sueldo_base   Decimal @db.Decimal(15, 2)
+  total_bonos_tratos  Decimal @default(0.00) @db.Decimal(15, 2)
+  sueldo_liquido_final Decimal @db.Decimal(15, 2)
+  estado_nomina       String  @default("ABIERTA") @db.VarChar(50)
+
+  // Relaciones
+  operario            Operario @relation(fields: [id_operario], references: [id_operario], onDelete: Restrict)
+
+  @@map("remuneracion_mensual")
+  @@schema("pb_finanzas_rrhh")
+}
