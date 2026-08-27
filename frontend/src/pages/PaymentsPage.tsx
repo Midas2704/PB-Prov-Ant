@@ -12,10 +12,10 @@ import {
 } from '../api/services';
 import axios from 'axios';
 interface Payment {
-  id_pago_cliente: string;
+  id_pago: string;
   rut_cliente: string;
   fecha_pago: string;
-  monto_pago: number;
+  monto_pagado: number;
   estado_pago: string;
   tipo_pago: string;
   observacion?: string;
@@ -64,7 +64,7 @@ const emptyForm = () => ({
   rut_cliente: '',
   id_nota_venta: '',
   medio_pago: 'Transferencia',
-  monto_pago: '',
+  monto_pagado: '',
   fecha_pago: todayISO(),
   tipo_pago: 'CONTADO' as 'CONTADO' | 'CUOTAS',
   observacion: '',
@@ -135,20 +135,20 @@ const PaymentsPage = () => {
     setFormError('');
     if (!form.id_nota_venta) { setFormError('Debes vincular este pago a una Nota de Venta.'); return; }
     if (!form.rut_cliente.trim()) { setFormError('El RUT del cliente es obligatorio.'); return; }
-    if (!form.monto_pago || Number(form.monto_pago) <= 0) {
+    if (!form.monto_pagado || Number(form.monto_pagado) <= 0) {
       setFormError('Ingresa un monto válido mayor a 0.'); return;
     }
     if (!form.fecha_pago) { setFormError('La fecha del depósito es obligatoria.'); return; }
     if (!form.medio_pago) { setFormError('El medio de pago es obligatorio.'); return; }
     setSaving(true);
-    const monto = Number(form.monto_pago);
+    const monto = Number(form.monto_pagado);
     try {
       const payload: RegisterPaymentPayload = {
         rut_cliente: form.rut_cliente.trim(),
         id_nota_venta: form.id_nota_venta,
         id_medio_pago: 1, 
         medio_pago: form.medio_pago,
-        monto_pago: monto,
+        monto_pagado: monto,
         fecha_pago: form.fecha_pago,
         tipo_pago: form.tipo_pago,
         observacion: form.observacion.trim() || undefined,
@@ -169,7 +169,7 @@ const PaymentsPage = () => {
   const handleConciliate = (id: string) => {
     setConciliatingId(id);
     setTimeout(() => {
-      setPayments(prev => prev.map(p => p.id_pago_cliente === id ? { ...p, estado_pago: 'CONCILIADO' } : p));
+      setPayments(prev => prev.map(p => p.id_pago === id ? { ...p, estado_pago: 'CONCILIADO' } : p));
       setConciliatingId(null);
       showToast('Pago conciliado correctamente en cuenta bancaria.', 'success');
     }, 1000);
@@ -182,7 +182,7 @@ const PaymentsPage = () => {
     }, 1500);
   };
   const totalPages = Math.max(1, Math.ceil(meta.total / meta.limit));
-  const totalVisible = useMemo(() => payments.reduce((s, p) => s + Number(p.monto_pago), 0), [payments]);
+  const totalVisible = useMemo(() => payments.reduce((s, p) => s + Number(p.monto_pagado), 0), [payments]);
   const pendientesConciliacion = useMemo(() => payments.filter(p => p.estado_pago === 'REGISTRADO').length, [payments]);
   return (
     <div className="space-y-6 relative">
@@ -267,14 +267,14 @@ const PaymentsPage = () => {
                   const b = badge(p.estado_pago);
                   const isMoroso = p.estado_pago === 'REGISTRADO' && new Date(p.fecha_pago) < new Date(todayISO());
                   return (
-                    <tr key={p.id_pago_cliente} className={`transition-colors group ${isMoroso ? 'bg-red-50/50 hover:bg-red-100/50' : 'hover:bg-gray-50'}`}>
+                    <tr key={p.id_pago} className={`transition-colors group ${isMoroso ? 'bg-red-50/50 hover:bg-red-100/50' : 'hover:bg-gray-50'}`}>
                       <td className="px-6 py-4 font-mono text-xs font-semibold text-gray-900 flex items-center gap-2">
                         {isMoroso && (
                           <span title="Pago Vencido (Morosidad)">
                             <AlertCircle size={14} className="text-red-500 animate-pulse" />
                           </span>
                         )}
-                        PAG-{p.id_pago_cliente.toString().padStart(5, '0')}
+                        PAG-{p.id_pago.toString().padStart(5, '0')}
                       </td>
                       <td className={`px-6 py-4 ${isMoroso ? 'text-red-700 font-medium' : 'text-gray-600'}`}>
                         {formatDate(p.fecha_pago)}
@@ -287,7 +287,7 @@ const PaymentsPage = () => {
                         {p.medio_pago ?? '—'}
                       </td>
                       <td className="px-6 py-4 text-right font-semibold text-gray-900 bg-orange-50/20">
-                        {formatCLP(p.monto_pago)}
+                        {formatCLP(p.monto_pagado)}
                       </td>
                       <td className="px-6 py-4 text-center">
                         <span className={`inline-flex px-2.5 py-1 rounded-md text-xs font-medium ${b.cls}`}>
@@ -298,21 +298,21 @@ const PaymentsPage = () => {
                         <div className="flex justify-end gap-2 items-center">
                           {p.estado_pago === 'REGISTRADO' && (
                             <button
-                              onClick={() => handleConciliate(p.id_pago_cliente)}
-                              disabled={conciliatingId === p.id_pago_cliente}
+                              onClick={() => handleConciliate(p.id_pago)}
+                              disabled={conciliatingId === p.id_pago}
                               title="Confirmar Conciliación"
                               className="p-1.5 rounded-md text-green-600 bg-green-50 hover:bg-green-100 disabled:opacity-50 transition-colors border border-green-200"
                             >
-                              {conciliatingId === p.id_pago_cliente ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
+                              {conciliatingId === p.id_pago ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
                             </button>
                           )}
                           <button
-                            onClick={() => handleDownloadPDF(p.id_pago_cliente)}
-                            disabled={downloadingId === p.id_pago_cliente}
+                            onClick={() => handleDownloadPDF(p.id_pago)}
+                            disabled={downloadingId === p.id_pago}
                             title="Descargar Comprobante PDF"
                             className="p-1.5 rounded-md text-gray-500 hover:text-blue-600 hover:bg-blue-50 disabled:opacity-50 transition-colors border border-gray-200"
                           >
-                            {downloadingId === p.id_pago_cliente ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
+                            {downloadingId === p.id_pago ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
                           </button>
                         </div>
                       </td>
@@ -466,8 +466,8 @@ const PaymentsPage = () => {
                           min={1}
                           step={1}
                           placeholder="0"
-                          value={form.monto_pago}
-                          onChange={e => set('monto_pago', e.target.value)}
+                          value={form.monto_pagado}
+                          onChange={e => set('monto_pagado', e.target.value)}
                           className="w-full h-10 pl-7 pr-3 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#ea580c]/30 focus:border-[#ea580c] transition font-bold"
                         />
                       </div>

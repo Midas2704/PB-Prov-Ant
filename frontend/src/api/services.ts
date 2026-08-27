@@ -6,7 +6,7 @@ export const getSalesOrders = async (params?: { page?: number; limit?: number; e
 export interface CreateSalesOrderPayload {
   rut_cliente: string;
   moneda?: string;
-  venta_exenta?: boolean;
+  es_exento?: boolean;
   tipo_descuento?: 'MONTO' | 'PORCENTAJE';
   valor_descuento?: number;
   items: {
@@ -35,7 +35,7 @@ export interface CreateQuotationPayload {
   fecha_vigencia?: string;
   moneda?: string;
   observacion?: string;
-  venta_exenta?: boolean;
+  es_exento?: boolean;
   tipo_descuento?: 'MONTO' | 'PORCENTAJE';
   valor_descuento?: number;
   items: QuotationItem[];
@@ -65,7 +65,7 @@ export interface RegisterPaymentPayload {
   rut_cliente: string;
   id_nota_venta: string;
   id_medio_pago: number;
-  monto_pago: number;
+  monto_pagado: number;
   fecha_pago: string;          
   medio_pago: string;          
   tipo_pago?: 'CONTADO' | 'CUOTAS';

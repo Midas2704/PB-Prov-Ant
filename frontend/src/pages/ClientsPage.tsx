@@ -23,9 +23,9 @@ interface SalesOrder {
   moneda?: string;
 }
 interface Payment {
-  id_pago_cliente: string;
+  id_pago: string;
   fecha_pago: string;
-  monto_pago: number;
+  monto_pagado: number;
   estado_pago: string;
   tipo_pago?: string;
   medio_pago?: { nombre_medio: string };
@@ -536,10 +536,10 @@ const ClientsPage = () => {
                       </thead>
                       <tbody className="divide-y divide-gray-100">
                         {history.pagos.map(p => (
-                          <tr key={p.id_pago_cliente} className="hover:bg-gray-50">
+                          <tr key={p.id_pago} className="hover:bg-gray-50">
                             <td className="px-4 py-2.5 text-gray-600 text-xs">{formatDate(p.fecha_pago)}</td>
                             <td className="px-4 py-2.5 text-gray-600 text-xs">{p.medio_pago?.nombre_medio ?? p.tipo_pago ?? '—'}</td>
-                            <td className="px-4 py-2.5 text-right font-semibold text-gray-900">{formatCLP(p.monto_pago)}</td>
+                            <td className="px-4 py-2.5 text-right font-semibold text-gray-900">{formatCLP(p.monto_pagado)}</td>
                             <td className="px-4 py-2.5 text-center">
                               <span className={`inline-flex px-2 py-0.5 rounded text-xs font-bold tracking-wide ${PAY_BADGE[p.estado_pago] ?? 'bg-gray-100 text-gray-600'}`}>
                                 {p.estado_pago}

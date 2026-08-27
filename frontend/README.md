@@ -1,73 +1,32 @@
-# React + TypeScript + Vite
+# ERP Puertas Blindadas (Módulo Finanzas y RRHH)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Este proyecto corresponde a un ERP corporativo de uso interno para la gestión operativa, financiera y de recursos humanos de la empresa "Puertas Blindadas". 
 
-Currently, two official plugins are available:
+## Estado Actual del Proyecto: ~30%
+El sistema se encuentra en una fase de desarrollo inicial/iterativa. Para facilitar la revisión de la interfaz gráfica y ciertos flujos (Demo), partes de la aplicación están simuladas intencionalmente (*mockeadas*).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### Declaración de Módulos
+- **Ventas y Facturación:** *Integración Parcial*. El flujo de cotizaciones y conversión a Notas de Venta (NV) está conectado al backend.
+- **Proveedores y Compras:** *Mock*. Totalmente simulado en el frontend, sin persistencia real.
+- **Caja Chica (Tesorería):** *Mock*. Lógica simulada en el frontend.
+- **Recursos Humanos:** *Backend Parcial*. Permite la visualización y gestión básica de operarios y captura de productividad, apoyado por simulaciones en la interfaz de remuneraciones.
 
-## React Compiler
+## Instrucciones para Levantar (Modo Demo Local)
+Para correr el proyecto rápidamente en modo demostrativo (sin necesidad de conectarse a la base de datos de producción real):
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Clona el repositorio e instala las dependencias:
+   ```bash
+   cd frontend
+   npm install
+   ```
+2. Ejecuta el servidor de desarrollo:
+   ```bash
+   npm run dev
+   ```
+3. En la pantalla de Login, haz clic en **"Entrar en modo Demo (sin backend)"**.
+   - Esto inyecta un token JWT falso y un usuario simulado, además de habilitar interceptores de Axios (`mockAdapter.ts`) que simulan las respuestas de los endpoints.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Decisiones Técnicas: Prisma vs Consultas Crudas (SQL)
+Si exploras el código del backend, notarás una mezcla entre el ORM Prisma y consultas SQL en crudo (vía `rasp-pool`). **Esto es una decisión de diseño intencional:**
+- **Prisma:** Se utiliza para administrar, leer y escribir sobre las tablas que han sido migradas al nuevo esquema propio (`pb_finanzas_rrhh`), proporcionando validación de tipos y robustez.
+- **Consultas Crudas (Rasp-Pool):** Se utilizan exclusivamente para acceder en modo lectura a bases de datos o esquemas *legacy* de otros microservicios (por ejemplo, obtener el catálogo de materiales del módulo de inventario). Esto actúa como una **capa anticorrupción**, evitando que el esquema de Prisma quede estrictamente acoplado a las bases de datos de otros departamentos.

@@ -22,7 +22,7 @@ export const setupMockAdapter = (api: AxiosInstance) => {
     const clientSales = mockSalesOrders.filter(o => o.rut_cliente === client.rut_cliente);
     const clientPayments = mockPayments.filter(p => p.rut_cliente === client.rut_cliente);
     const totalFacturado = clientSales.reduce((acc, curr) => acc + (curr.monto_total || 0), 0);
-    const totalPagado = clientPayments.reduce((acc, curr) => acc + curr.monto_pago, 0);
+    const totalPagado = clientPayments.reduce((acc, curr) => acc + curr.monto_pagado, 0);
     const deuda = totalFacturado - totalPagado;
     const clientHistory = {
       cliente: client,
@@ -70,7 +70,7 @@ export const setupMockAdapter = (api: AxiosInstance) => {
     return [200, { success: true, data: mockPayments, meta: { total: mockPayments.length, limit: 20 } }];
   });
   mock.onPost('/finance/payments').reply(() => {
-    return [201, { success: true, data: { id_pago_cliente: '99' } }];
+    return [201, { success: true, data: { id_pago: '99' } }];
   });
   mock.onGet('/finance/petty-cash').reply(() => {
     return [200, { success: true, data: mockPettyCash, meta: { total: mockPettyCash.length, limit: 20 } }];

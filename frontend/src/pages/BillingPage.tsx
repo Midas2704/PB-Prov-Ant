@@ -87,7 +87,7 @@ const emptyForm = () => ({
   numero_cotizacion: '',
   moneda: 'CLP',
   observacion: '',
-  venta_exenta: false,
+  es_exento: false,
   tipo_descuento: 'MONTO' as 'MONTO' | 'PORCENTAJE',
   valor_descuento: 0,
   items: [emptyItem()],
@@ -287,7 +287,7 @@ const BillingPage = () => {
       const payload: CreateSalesOrderPayload = {
         rut_cliente: form.rut_cliente.trim(),
         moneda: form.moneda,
-        venta_exenta: form.venta_exenta,
+        es_exento: form.es_exento,
         tipo_descuento: form.tipo_descuento,
         valor_descuento: form.valor_descuento,
         items: form.items.map((it) => ({
@@ -346,7 +346,7 @@ const BillingPage = () => {
       : val;
   }, [montoNeto, form.tipo_descuento, form.valor_descuento]);
   const netoConDescuento = Math.max(0, montoNeto - descuentoAplicado);
-  const montoIva = form.venta_exenta ? 0 : netoConDescuento * BUSINESS_CONSTANTS.IVA;
+  const montoIva = form.es_exento ? 0 : netoConDescuento * BUSINESS_CONSTANTS.IVA;
   const montoTotal = netoConDescuento + montoIva;
   return (
     <div className="space-y-6 relative">
@@ -714,7 +714,7 @@ const BillingPage = () => {
                         <Settings size={14} className="text-gray-500" /> Opciones Tributarias
                       </h3>
                       <label className="flex items-center gap-3 cursor-pointer group">
-                        <input type="checkbox" checked={form.venta_exenta} onChange={e => setForm(f => ({ ...f, venta_exenta: e.target.checked }))} className="w-4 h-4 text-[#ea580c] border-gray-300 rounded focus:ring-[#ea580c]" />
+                        <input type="checkbox" checked={form.es_exento} onChange={e => setForm(f => ({ ...f, es_exento: e.target.checked }))} className="w-4 h-4 text-[#ea580c] border-gray-300 rounded focus:ring-[#ea580c]" />
                         <span className="text-sm font-medium text-gray-700">Venta Exenta de IVA</span>
                       </label>
                       <div className="pt-2">
@@ -733,7 +733,7 @@ const BillingPage = () => {
                         <div className="flex justify-between text-gray-600 font-medium"><span>Subtotal Neto:</span> <span>{formatCLP(montoNeto)}</span></div>
                         <div className="flex justify-between text-gray-600 font-medium"><span>Descuento:</span> <span className="text-green-600">-{formatCLP(descuentoAplicado)}</span></div>
                         <div className="flex justify-between text-gray-600 font-medium"><span>Base Imponible:</span> <span>{formatCLP(netoConDescuento)}</span></div>
-                        {!form.venta_exenta && (
+                        {!form.es_exento && (
                           <div className="flex justify-between text-gray-600 font-medium"><span>IVA (19%):</span> <span>{formatCLP(montoIva)}</span></div>
                         )}
                       </div>

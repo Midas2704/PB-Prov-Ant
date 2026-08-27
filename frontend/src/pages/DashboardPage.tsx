@@ -39,7 +39,7 @@ const DashboardPage = () => {
           getClients({ limit: 1000 }), 
         ]);
         const nvTotal = nvData.meta?.total || nvData.data?.length || 0;
-        const totalRecaudado = pyData.data?.reduce((sum: number, p: any) => sum + Number(p.monto_pago), 0) || 0;
+        const totalRecaudado = pyData.data?.reduce((sum: number, p: any) => sum + Number(p.monto_pagado), 0) || 0;
         const totalCajaChica = pcData.data?.reduce((sum: number, g: any) => sum + Number(g.monto), 0) || 0;
         const clientsList = clientsData.data || [];
         const totalClientes = clientsList.length;
@@ -70,12 +70,12 @@ const DashboardPage = () => {
             badge: nv.estado_pedido === 'COMPLETADA' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
           })) || []),
           ...(pyData.data?.map((py: any) => ({
-            id: `PY-${py.id_pago_cliente}`,
-            ref: `RC-${new Date(py.fecha_pago).getFullYear()}-${String(py.id_pago_cliente).padStart(5, '0')}`,
+            id: `PY-${py.id_pago}`,
+            ref: `RC-${new Date(py.fecha_pago).getFullYear()}-${String(py.id_pago).padStart(5, '0')}`,
             fecha: new Date(py.fecha_pago).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }),
             tipo: 'Recibo de Caja',
             cliente: py.rut_cliente,
-            monto: py.monto_pago,
+            monto: py.monto_pagado,
             estado: py.estado_pago,
             color: 'text-gray-900',
             badge: 'bg-green-100 text-green-700'
