@@ -1,10 +1,5 @@
-// src/config/env.ts
-// Validación y tipado centralizado de variables de entorno
-// Se importa al inicio de main.ts ANTES que cualquier otro módulo
-
 import dotenv from 'dotenv';
 dotenv.config();
-
 function requireEnv(key: string): string {
   const value = process.env[key];
   if (!value) {
@@ -15,7 +10,6 @@ function requireEnv(key: string): string {
   }
   return value;
 }
-
 export const config = {
   port:    parseInt(process.env.PORT ?? '3000', 10),
   nodeEnv: process.env.NODE_ENV ?? 'development',

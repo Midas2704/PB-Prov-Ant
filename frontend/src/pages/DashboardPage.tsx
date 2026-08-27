@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { getSalesOrders, getPayments, getPettyCash, getClients } from '../api/services';
-
 const DashboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [metrics, setMetrics] = useState({
@@ -15,7 +14,6 @@ const DashboardPage = () => {
   });
   const [indicadores, setIndicadores] = useState<{ uf?: number, dolar?: number, euro?: number } | null>(null);
   const [operaciones, setOperaciones] = useState<any[]>([]);
-
   useEffect(() => {
     const fetchIndicadores = async () => {
       try {
@@ -31,31 +29,24 @@ const DashboardPage = () => {
       }
     };
     fetchIndicadores();
-
     const fetchData = async () => {
       try {
         setLoading(true);
-        // Llamar a los endpoints en paralelo
         const [nvData, pyData, pcData, clientsData] = await Promise.all([
           getSalesOrders({ limit: 5 }),
           getPayments({ limit: 5 }),
           getPettyCash({ limit: 5 }),
-          getClients({ limit: 1000 }), // Get all to calc metrics
+          getClients({ limit: 1000 }), 
         ]);
-
-        // Calcular KPIs
         const nvTotal = nvData.meta?.total || nvData.data?.length || 0;
         const totalRecaudado = pyData.data?.reduce((sum: number, p: any) => sum + Number(p.monto_pago), 0) || 0;
         const totalCajaChica = pcData.data?.reduce((sum: number, g: any) => sum + Number(g.monto), 0) || 0;
-        
         const clientsList = clientsData.data || [];
         const totalClientes = clientsList.length;
         const empresas = clientsList.filter((c: any) => c.tipo_cliente === 'Constructora' || c.tipo_cliente === 'Distribuidor' || c.tipo_cliente === 'Empresa').length;
         const deudaTotal = clientsList.reduce((sum: number, c: any) => sum + (c.deuda_total || 0), 0);
         const morosos = clientsList.filter((c: any) => (c.deuda_total || 0) > 0).length;
-        // As we don't have separate CxC pending endpoint, we estimate by unpaid sales orders total. We can just use the nvTotal as proxy or from sales orders.
         const cxcPendientes = nvData.data?.filter((nv: any) => nv.estado_pago === 'PENDIENTE').length || 0;
-
         setMetrics({
           nvCount: nvTotal,
           totalRecaudado,
@@ -66,8 +57,6 @@ const DashboardPage = () => {
           morosos,
           cxcPendientes
         });
-
-        // Consolidar "Últimas operaciones" (Merge y Sort simplificado para el ejemplo)
         const mixed = [
           ...(nvData.data?.map((nv: any) => ({
             id: `NV-${nv.id_nota_venta}`,
@@ -75,7 +64,7 @@ const DashboardPage = () => {
             fecha: new Date(nv.fecha_emision).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }),
             tipo: 'Nota de Venta',
             cliente: nv.cliente?.razon_social || nv.rut_cliente,
-            monto: nv.total_neto, // O total con IVA
+            monto: nv.total_neto, 
             estado: nv.estado_pedido,
             color: 'text-gray-900',
             badge: nv.estado_pedido === 'COMPLETADA' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
@@ -97,34 +86,27 @@ const DashboardPage = () => {
             fecha: new Date(pc.fecha_gasto).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }),
             tipo: 'Egreso Caja',
             cliente: pc.descripcion,
-            monto: -Math.abs(pc.monto), // Egreso negativo
+            monto: -Math.abs(pc.monto), 
             estado: pc.estado_validacion,
             color: 'text-red-600',
             badge: pc.estado_validacion === 'APROBADO' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
           })) || [])
         ];
-
-        // Ordenar por ID descendente de forma simple para que se vean mezclados y actualizados
         setOperaciones(mixed.slice(0, 5));
-
       } catch (error) {
         console.error('Error al cargar datos del dashboard:', error);
       } finally {
         setLoading(false);
       }
     };
-
     fetchData();
   }, []);
-
-  // Formateador de moneda CLP
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' }).format(value);
   };
-
   return (
     <>
-      {/* Indicadores Económicos */}
+      {}
       <div className="flex gap-6 mb-6">
         <div className="flex flex-col">
           <span className="text-xs font-bold text-gray-500">UF</span>
@@ -139,11 +121,9 @@ const DashboardPage = () => {
           <span className="text-sm font-bold text-gray-900">{indicadores?.euro ? `$${indicadores.euro.toLocaleString('es-CL')}` : '...'}</span>
         </div>
       </div>
-
-      {/* KPI Cards */}
+      {}
       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-5 mb-8">
-
-        {/* Card 1: Total Clientes */}
+        {}
         <div className={`border border-gray-200 rounded-lg bg-white p-5 flex flex-col shadow-sm ${loading ? 'animate-pulse' : ''}`}>
           <div className="flex justify-between items-start">
             <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${loading ? 'bg-gray-200' : 'bg-blue-50'}`}>
@@ -160,8 +140,7 @@ const DashboardPage = () => {
             <p className="text-xs text-gray-500 mt-1">{metrics.empresas} empresas</p>
           </div>
         </div>
-
-        {/* Card 2: Deuda Total Activa */}
+        {}
         <div className={`border border-gray-200 rounded-lg bg-white p-5 flex flex-col shadow-sm border-l-4 border-l-red-500 ${loading ? 'animate-pulse' : ''}`}>
           <div className="flex justify-between items-start">
             <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${loading ? 'bg-gray-200' : 'bg-red-50'}`}>
@@ -177,8 +156,7 @@ const DashboardPage = () => {
             <p className="text-xs text-gray-500 mt-1">Deuda Total Activa</p>
           </div>
         </div>
-
-        {/* Card 3: Total Pagado */}
+        {}
         <div className={`border border-gray-200 rounded-lg bg-white p-5 flex flex-col shadow-sm border-l-4 border-l-green-500 ${loading ? 'animate-pulse' : ''}`}>
           <div className="flex justify-between items-start">
             <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${loading ? 'bg-gray-200' : 'bg-green-50'}`}>
@@ -194,8 +172,7 @@ const DashboardPage = () => {
             <p className="text-xs text-gray-500 mt-1">Total Pagado</p>
           </div>
         </div>
-
-        {/* Card 4: Clientes Morosos */}
+        {}
         <div className={`border border-gray-200 rounded-lg bg-white p-5 flex flex-col shadow-sm ${loading ? 'animate-pulse' : ''}`}>
           <div className="flex justify-between items-start">
             <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${loading ? 'bg-gray-200' : 'bg-orange-50'}`}>
@@ -211,8 +188,7 @@ const DashboardPage = () => {
             <p className="text-xs text-gray-500 mt-1">{metrics.totalClientes > 0 ? Math.round((metrics.morosos/metrics.totalClientes)*100) : 0}% de la cartera</p>
           </div>
         </div>
-
-        {/* Card 5: Cuentas por Cobrar Pendientes */}
+        {}
         <div className={`border border-gray-200 rounded-lg bg-white p-5 flex flex-col shadow-sm ${loading ? 'animate-pulse' : ''}`}>
           <div className="flex justify-between items-start">
             <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${loading ? 'bg-gray-200' : 'bg-purple-50'}`}>
@@ -228,11 +204,8 @@ const DashboardPage = () => {
             <p className="text-xs text-gray-500 mt-1">Documentos impagos</p>
           </div>
         </div>
-
-
       </div>
-
-      {/* Table */}
+      {}
       <div className="border border-gray-200 rounded-lg bg-white overflow-hidden shadow-sm">
         <div className="flex justify-between items-center p-6 border-b border-gray-200">
           <h2 className="text-base font-semibold text-gray-900">Últimas Operaciones</h2>
@@ -243,7 +216,6 @@ const DashboardPage = () => {
             Exportar
           </button>
         </div>
-
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
@@ -259,7 +231,6 @@ const DashboardPage = () => {
             </thead>
             <tbody>
               {loading ? (
-                // Skeleton Rows
                 Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i} className="border-b border-gray-100 last:border-0 animate-pulse bg-white">
                     <td className="p-4"><div className="h-4 bg-gray-200 rounded w-24"></div></td>
@@ -302,7 +273,6 @@ const DashboardPage = () => {
             </tbody>
           </table>
         </div>
-
         <div className="flex justify-between items-center p-4 border-t border-gray-200 bg-white">
           <p className="text-sm text-gray-500">Mostrando {operaciones.length} operaciones recientes</p>
           <div className="flex items-center gap-1">
@@ -316,5 +286,4 @@ const DashboardPage = () => {
     </>
   );
 };
-
 export default DashboardPage;

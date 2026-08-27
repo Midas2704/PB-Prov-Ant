@@ -1,8 +1,3 @@
-// src/pages/PaymentsPage.tsx
-// ============================================================
-// PaymentsPage — Recaudación y Pagos conectados al Backend
-// ============================================================
-
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   CreditCard, Plus, X, AlertCircle, Loader2,
@@ -16,8 +11,6 @@ import {
   type RegisterPaymentPayload,
 } from '../api/services';
 import axios from 'axios';
-
-// ─── Types ────────────────────────────────────────────────────────────────────
 interface Payment {
   id_pago_cliente: string;
   rut_cliente: string;
@@ -30,7 +23,6 @@ interface Payment {
   nota_venta?: { id_nota_venta: string, folio_factura?: string, monto_total: number };
   cliente?: { razon_social?: string };
 }
-
 interface SalesOrder {
   id_nota_venta: string;
   numero_nota_venta?: string;
@@ -40,21 +32,16 @@ interface SalesOrder {
   total_neto?: number;
   estado_pago: string;
 }
-
-// ─── Catálogo local de medios de pago ────────────────────────────────────────
 const MEDIOS = [
   { id: 'Transferencia', label: 'Transferencia Bancaria' },
   { id: 'Tarjeta', label: 'Tarjeta de Crédito / Débito' },
   { id: 'Efectivo', label: 'Efectivo' },
   { id: 'Cheque', label: 'Cheque' },
 ];
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 const formatCLP = (v?: number) =>
   v != null
     ? new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' }).format(v)
     : '—';
-
 const formatDate = (iso: string) => {
   try {
     return new Date(iso).toLocaleDateString('es-ES', {
@@ -64,10 +51,7 @@ const formatDate = (iso: string) => {
     return '—';
   }
 };
-
 const todayISO = () => new Date().toISOString().split('T')[0];
-
-// Badge por estado_pago
 const BADGE: Record<string, { cls: string; label: string }> = {
   REGISTRADO: { cls: 'bg-yellow-100 text-yellow-700', label: 'Registrado' },
   INGRESADO: { cls: 'bg-orange-100 text-orange-700', label: 'Ingresado' },
@@ -76,8 +60,6 @@ const BADGE: Record<string, { cls: string; label: string }> = {
   ANULADO: { cls: 'bg-red-100    text-red-700', label: 'Anulado' },
 };
 const badge = (e: string) => BADGE[e] ?? { cls: 'bg-gray-100 text-gray-600', label: e };
-
-// ─── Empty form ───────────────────────────────────────────────────────────────
 const emptyForm = () => ({
   rut_cliente: '',
   id_nota_venta: '',
@@ -87,39 +69,25 @@ const emptyForm = () => ({
   tipo_pago: 'CONTADO' as 'CONTADO' | 'CUOTAS',
   observacion: '',
 });
-
-// ═════════════════════════════════════════════════════════════════════════════
-// Component
-// ═════════════════════════════════════════════════════════════════════════════
 const PaymentsPage = () => {
-  // ── Table ──────────────────────────────────────────────────────────────────
   const [payments, setPayments] = useState<Payment[]>([]);
   const [tableLoading, setTableLoading] = useState(true);
   const [tableError, setTableError] = useState('');
   const [page, setPage] = useState(1);
   const [meta, setMeta] = useState({ total: 0, limit: 15 });
-
-  // ── Modal ──────────────────────────────────────────────────────────────────
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(emptyForm());
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
-
-  // ── Dependencies ───────────────────────────────────────────────────────────
   const [pendingOrders, setPendingOrders] = useState<SalesOrder[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
-
-  // ── Toasts y Simulación de Acciones ────────────────────────────────────────
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' | 'warning' } | null>(null);
   const [conciliatingId, setConciliatingId] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
-
   const showToast = useCallback((message: string, type: 'success' | 'error' | 'info' | 'warning' = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 4000);
   }, []);
-
-  // ── Fetch ──────────────────────────────────────────────────────────────────
   const fetchPayments = useCallback(async (p = 1) => {
     setTableLoading(true);
     setTableError('');
@@ -133,19 +101,14 @@ const PaymentsPage = () => {
       setTableLoading(false);
     }
   }, []);
-
   useEffect(() => { fetchPayments(page); }, [fetchPayments, page]);
-
-  // ── Modal helpers ──────────────────────────────────────────────────────────
   const openModal = async () => {
     setForm(emptyForm());
     setFormError('');
     setModalOpen(true);
     setLoadingOrders(true);
     try {
-      // Cargar NVs que no estén pagadas
-      const res = await getSalesOrders({ limit: 200 }); // un límite alto para listar pendientes
-      // Filtrar CREADO, PENDIENTE, ABONADO
+      const res = await getSalesOrders({ limit: 200 }); 
       const pendientes = (res.data ?? []).filter((nv: SalesOrder) =>
         ['CREADO', 'PENDIENTE', 'ABONADO'].includes(nv.estado_pago)
       );
@@ -156,13 +119,9 @@ const PaymentsPage = () => {
       setLoadingOrders(false);
     }
   };
-
   const closeModal = () => { if (!saving) setModalOpen(false); };
-
   const set = (k: keyof ReturnType<typeof emptyForm>, v: string | number) =>
     setForm(f => ({ ...f, [k]: v }));
-
-  // Autocompletar RUT al elegir una NV
   const handleNotaVentaChange = (idNV: string) => {
     const nv = pendingOrders.find(o => o.id_nota_venta === idNV);
     setForm(f => ({
@@ -171,12 +130,9 @@ const PaymentsPage = () => {
       rut_cliente: nv ? nv.rut_cliente : f.rut_cliente
     }));
   };
-
-  // ── Submit ─────────────────────────────────────────────────────────────────
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
-
     if (!form.id_nota_venta) { setFormError('Debes vincular este pago a una Nota de Venta.'); return; }
     if (!form.rut_cliente.trim()) { setFormError('El RUT del cliente es obligatorio.'); return; }
     if (!form.monto_pago || Number(form.monto_pago) <= 0) {
@@ -184,27 +140,21 @@ const PaymentsPage = () => {
     }
     if (!form.fecha_pago) { setFormError('La fecha del depósito es obligatoria.'); return; }
     if (!form.medio_pago) { setFormError('El medio de pago es obligatorio.'); return; }
-
     setSaving(true);
     const monto = Number(form.monto_pago);
-
     try {
       const payload: RegisterPaymentPayload = {
         rut_cliente: form.rut_cliente.trim(),
         id_nota_venta: form.id_nota_venta,
-        id_medio_pago: 1, // Defaulting if the backend requires an ID for historical reasons, but passing string too
+        id_medio_pago: 1, 
         medio_pago: form.medio_pago,
         monto_pago: monto,
         fecha_pago: form.fecha_pago,
         tipo_pago: form.tipo_pago,
         observacion: form.observacion.trim() || undefined,
       };
-
-      // Llamada real al backend para registrar
       await registerPayment(payload);
-
       showToast('Pago registrado correctamente. Se ha actualizado el saldo de la Venta.', 'success');
-
       setModalOpen(false);
       setPage(1);
       fetchPayments(1);
@@ -216,19 +166,14 @@ const PaymentsPage = () => {
       setSaving(false);
     }
   };
-
-  // ── Actions: Conciliar (RF31) ──────────────────────────────────────────────
   const handleConciliate = (id: string) => {
     setConciliatingId(id);
-    // Simulado: PATCH para conciliar. Actualmente el endpoint de conciliación no lo construimos explícitamente.
     setTimeout(() => {
       setPayments(prev => prev.map(p => p.id_pago_cliente === id ? { ...p, estado_pago: 'CONCILIADO' } : p));
       setConciliatingId(null);
       showToast('Pago conciliado correctamente en cuenta bancaria.', 'success');
     }, 1000);
   };
-
-  // ── Actions: Descargar PDF (RF32) ──────────────────────────────────────────
   const handleDownloadPDF = (id: string) => {
     setDownloadingId(id);
     setTimeout(() => {
@@ -236,19 +181,12 @@ const PaymentsPage = () => {
       showToast('Comprobante PDF generado exitosamente para el cliente.', 'info');
     }, 1500);
   };
-
-  // ── Pagination ─────────────────────────────────────────────────────────────
   const totalPages = Math.max(1, Math.ceil(meta.total / meta.limit));
-
-  // ── Totals quick-stat (visible data only) ──────────────────────────────────
   const totalVisible = useMemo(() => payments.reduce((s, p) => s + Number(p.monto_pago), 0), [payments]);
   const pendientesConciliacion = useMemo(() => payments.filter(p => p.estado_pago === 'REGISTRADO').length, [payments]);
-
-  // ═══════════════════════════════════════════════════════════════════════════
   return (
     <div className="space-y-6 relative">
-
-      {/* ── Toast Flotante ──────────────────────────────────────────────── */}
+      {}
       {toast && (
         <div className={`fixed top-6 right-6 z-[100] px-4 py-3 rounded-lg shadow-lg border animate-in fade-in slide-in-from-top-4 flex items-center gap-3 ${toast.type === 'success' ? 'bg-green-50 border-green-200 text-green-800' :
             toast.type === 'error' ? 'bg-red-50 border-red-200 text-red-800' :
@@ -261,8 +199,7 @@ const PaymentsPage = () => {
           <span className="text-sm font-semibold">{toast.message}</span>
         </div>
       )}
-
-      {/* ── Header ──────────────────────────────────────────────────────── */}
+      {}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Recaudación y Pagos</h1>
@@ -276,8 +213,7 @@ const PaymentsPage = () => {
           Registrar Ingreso
         </button>
       </div>
-
-      {/* ── KPI strip ───────────────────────────────────────────────────── */}
+      {}
       <div className="grid grid-cols-3 gap-4">
         {[
           { label: 'Total registros', value: tableLoading ? '—' : String(meta.total) },
@@ -290,17 +226,14 @@ const PaymentsPage = () => {
           </div>
         ))}
       </div>
-
-      {/* ── Table card ──────────────────────────────────────────────────── */}
+      {}
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden min-h-[300px] relative">
-
         {tableLoading && (
           <div className="absolute inset-0 bg-white/70 backdrop-blur-[1px] z-10 flex flex-col items-center justify-center">
             <Loader2 size={32} className="animate-spin text-[#ea580c] mb-2" />
           </div>
         )}
-
-        {/* Toolbar */}
+        {}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
           <div className="flex items-center gap-2">
             <CreditCard size={18} className="text-[#ea580c]" />
@@ -314,16 +247,14 @@ const PaymentsPage = () => {
             <RefreshCw size={15} />
           </button>
         </div>
-
-        {/* Error banner */}
+        {}
         {tableError && (
           <div className="flex items-center gap-3 mx-6 my-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
             <AlertCircle size={16} className="shrink-0" />
             {tableError}
           </div>
         )}
-
-        {/* Table */}
+        {}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -341,10 +272,7 @@ const PaymentsPage = () => {
               {payments.length > 0 ? (
                 payments.map(p => {
                   const b = badge(p.estado_pago);
-
-                  // Validación de Morosidad (RF33) - Simple heuristic para la vista
                   const isMoroso = p.estado_pago === 'REGISTRADO' && new Date(p.fecha_pago) < new Date(todayISO());
-
                   return (
                     <tr key={p.id_pago_cliente} className={`transition-colors group ${isMoroso ? 'bg-red-50/50 hover:bg-red-100/50' : 'hover:bg-gray-50'}`}>
                       <td className="px-6 py-4 font-mono text-xs font-semibold text-gray-900 flex items-center gap-2">
@@ -375,7 +303,7 @@ const PaymentsPage = () => {
                       </td>
                       <td className="px-6 py-4 text-right">
                         <div className="flex justify-end gap-2 items-center">
-                          {/* Botón Conciliar */}
+                          {}
                           {p.estado_pago === 'REGISTRADO' && (
                             <button
                               onClick={() => handleConciliate(p.id_pago_cliente)}
@@ -386,8 +314,7 @@ const PaymentsPage = () => {
                               {conciliatingId === p.id_pago_cliente ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
                             </button>
                           )}
-
-                          {/* Botón Descargar PDF */}
+                          {}
                           <button
                             onClick={() => handleDownloadPDF(p.id_pago_cliente)}
                             disabled={downloadingId === p.id_pago_cliente}
@@ -418,8 +345,7 @@ const PaymentsPage = () => {
             </tbody>
           </table>
         </div>
-
-        {/* Pagination */}
+        {}
         <div className="flex items-center justify-between px-6 py-3 border-t border-gray-200 bg-white">
           <p className="text-xs text-gray-500">
             {meta.total > 0 ? `${meta.total} registros en total` : ''}
@@ -455,10 +381,7 @@ const PaymentsPage = () => {
           </div>
         </div>
       </div>
-
-      {/* ══════════════════════════════════════════════════════════════════
-          Modal — Registrar Ingreso
-         ══════════════════════════════════════════════════════════════════ */}
+      {}
       {modalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -469,7 +392,7 @@ const PaymentsPage = () => {
             className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col"
             onClick={e => e.stopPropagation()}
           >
-            {/* Header */}
+            {}
             <div className="flex items-center justify-between px-6 py-5 border-b border-gray-200 shrink-0 bg-gray-50 rounded-t-2xl">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center border border-orange-100">
@@ -487,10 +410,8 @@ const PaymentsPage = () => {
                 <X size={18} />
               </button>
             </div>
-
-            {/* Body */}
+            {}
             <form id="form-pago" onSubmit={handleSubmit} className="px-6 py-5 space-y-5 overflow-y-auto">
-
               {loadingOrders ? (
                 <div className="flex flex-col items-center justify-center py-8">
                   <Loader2 size={32} className="animate-spin text-[#ea580c] mb-3" />
@@ -498,7 +419,7 @@ const PaymentsPage = () => {
                 </div>
               ) : (
                 <>
-                  {/* Box de Vinculación */}
+                  {}
                   <div className="bg-orange-50/50 p-4 rounded-xl border border-orange-100 space-y-4">
                     <div>
                       <label className="block text-xs font-semibold text-gray-800 mb-1.5">
@@ -520,7 +441,6 @@ const PaymentsPage = () => {
                         <p className="mt-1 text-xs text-red-500 font-medium">No hay Notas de Venta pendientes. Debes crear una venta primero.</p>
                       )}
                     </div>
-
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                         RUT Cliente Autocompletado <span className="text-red-500">*</span>
@@ -534,8 +454,7 @@ const PaymentsPage = () => {
                       />
                     </div>
                   </div>
-
-                  {/* Medio de Pago */}
+                  {}
                   <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                       Medio de Pago <span className="text-red-500">*</span>
@@ -550,8 +469,7 @@ const PaymentsPage = () => {
                       ))}
                     </select>
                   </div>
-
-                  {/* Monto + Tipo */}
+                  {}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 mb-1.5">
@@ -582,8 +500,7 @@ const PaymentsPage = () => {
                       </select>
                     </div>
                   </div>
-
-                  {/* Fecha */}
+                  {}
                   <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                       Fecha del Depósito / Cobro <span className="text-red-500">*</span>
@@ -595,8 +512,7 @@ const PaymentsPage = () => {
                       className="w-full h-10 px-3 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#ea580c]/30 focus:border-[#ea580c] transition"
                     />
                   </div>
-
-                  {/* Observación */}
+                  {}
                   <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1.5">Observación</label>
                     <input
@@ -607,8 +523,7 @@ const PaymentsPage = () => {
                       className="w-full h-10 px-3 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#ea580c]/30 focus:border-[#ea580c] transition"
                     />
                   </div>
-
-                  {/* Feedback */}
+                  {}
                   {formError && (
                     <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
                       <AlertCircle size={15} className="shrink-0" />
@@ -618,8 +533,7 @@ const PaymentsPage = () => {
                 </>
               )}
             </form>
-
-            {/* Footer */}
+            {}
             <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 shrink-0 rounded-b-2xl">
               <button
                 type="button"
@@ -646,5 +560,4 @@ const PaymentsPage = () => {
     </div>
   );
 };
-
 export default PaymentsPage;

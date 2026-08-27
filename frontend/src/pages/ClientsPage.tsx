@@ -1,9 +1,3 @@
-// src/pages/ClientsPage.tsx
-// ============================================================
-// Directorio de Clientes — Integrado con API (pb_finanzas_rrhh)
-// RF01, RF02, RF03, RF04
-// ============================================================
-
 import { useEffect, useState, useCallback } from 'react';
 import {
   Users, Search, X, AlertCircle, Loader2, Plus, CheckCircle,
@@ -11,8 +5,6 @@ import {
 } from 'lucide-react';
 import { getClients, getClientHistory, createClient, type CreateClientPayload } from '../api/services';
 import axios from 'axios';
-
-// ─── Types ────────────────────────────────────────────────────────────────────
 interface Client {
   rut_cliente: string;
   razon_social?: string;
@@ -22,7 +14,6 @@ interface Client {
   deuda_total: number;
   _count?: { notas_venta: number; pagos: number };
 }
-
 interface SalesOrder {
   id_nota_venta: string;
   numero_nota_venta?: string;
@@ -31,7 +22,6 @@ interface SalesOrder {
   monto_total?: number;
   moneda?: string;
 }
-
 interface Payment {
   id_pago_cliente: string;
   fecha_pago: string;
@@ -40,19 +30,15 @@ interface Payment {
   tipo_pago?: string;
   medio_pago?: { nombre_medio: string };
 }
-
 interface ClientHistory {
   cliente: Client;
   notas_venta: SalesOrder[];
   pagos: Payment[];
 }
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 const formatCLP = (v?: string | number) => {
   const n = Number(v ?? 0);
   return isNaN(n) ? '—' : new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' }).format(n);
 };
-
 const formatDate = (iso: string) => {
   try {
     return new Date(iso).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -60,21 +46,17 @@ const formatDate = (iso: string) => {
     return '—';
   }
 };
-
 const NV_BADGE: Record<string, string> = {
   PENDIENTE: 'bg-yellow-100 text-yellow-700',
   ABONADO: 'bg-blue-100   text-blue-700',
   PAGADO: 'bg-green-100  text-green-700',
   ANULADO: 'bg-red-100    text-red-700',
 };
-
 const PAY_BADGE: Record<string, string> = {
   INGRESADO: 'bg-orange-100 text-orange-700',
   ASIGNADO: 'bg-green-100  text-green-700',
   ANULADO: 'bg-red-100    text-red-700',
 };
-
-// ─── Debounce hook ────────────────────────────────────────────────────────────
 function useDebounce<T>(value: T, delay = 350): T {
   const [deb, setDeb] = useState(value);
   useEffect(() => {
@@ -83,48 +65,33 @@ function useDebounce<T>(value: T, delay = 350): T {
   }, [value, delay]);
   return deb;
 }
-
-// ═════════════════════════════════════════════════════════════════════════════
 const ClientsPage = () => {
-  // ── Table state ────────────────────────────────────────────────────────────
   const [clients, setClients] = useState<Client[]>([]);
   const [tableLoading, setTableLoading] = useState(true);
   const [tableError, setTableError] = useState('');
   const [page, setPage] = useState(1);
   const [meta, setMeta] = useState({ total: 0, limit: 20 });
-
-  // ── Filters ────────────────────────────────────────────────────────────────
   const [searchInput, setSearchInput] = useState('');
   const [soloDeudores, setSoloDeudores] = useState(false);
   const debouncedSearch = useDebounce(searchInput);
-
-  // ── Drawer / modal state ───────────────────────────────────────────────────
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedRut, setSelectedRut] = useState<string | null>(null);
   const [history, setHistory] = useState<ClientHistory | null>(null);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState('');
-
-  // ── Create Modal state ─────────────────────────────────────────────────────
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
-
-  // Form Fields
   const [rutCliente, setRutCliente] = useState('');
   const [razonSocial, setRazonSocial] = useState('');
   const [tipoCliente, setTipoCliente] = useState('Residencial');
   const [telefono, setTelefono] = useState('');
   const [correo, setCorreo] = useState('');
-
-  // ── Toast State ────────────────────────────────────────────────────────────
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const showToast = (message: string, type: 'success' | 'error' = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 4500);
   };
-
-  // ── Fetch clients ──────────────────────────────────────────────────────────
   const fetchClients = useCallback(async (p = 1, search = '', deudores = false) => {
     setTableLoading(true);
     setTableError('');
@@ -141,17 +108,12 @@ const ClientsPage = () => {
       setTableLoading(false);
     }
   }, []);
-
-  // Re-fetch when filters or page change
   useEffect(() => {
     setPage(1);
   }, [debouncedSearch, soloDeudores]);
-
   useEffect(() => {
     fetchClients(page, debouncedSearch, soloDeudores);
   }, [fetchClients, page, debouncedSearch, soloDeudores]);
-
-  // ── Open drawer ────────────────────────────────────────────────────────────
   const openDrawer = async (rut: string) => {
     setSelectedRut(rut);
     setDrawerOpen(true);
@@ -167,27 +129,20 @@ const ClientsPage = () => {
       setHistoryLoading(false);
     }
   };
-
   const closeDrawer = () => { setDrawerOpen(false); setSelectedRut(null); };
-
-  // ── Modals Handlers ────────────────────────────────────────────────────────
   const openCreateModal = () => {
     setRutCliente(''); setRazonSocial(''); setTipoCliente('Residencial');
     setTelefono(''); setCorreo(''); setFormError('');
     setCreateModalOpen(true);
   };
-
   const closeCreateModal = () => {
     if (!saving) setCreateModalOpen(false);
   };
-
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
-
     if (!rutCliente.trim()) { setFormError('El RUT es obligatorio.'); return; }
     if (!razonSocial.trim()) { setFormError('La Razón Social/Nombre es obligatoria.'); return; }
-
     setSaving(true);
     try {
       const payload: CreateClientPayload = {
@@ -197,12 +152,10 @@ const ClientsPage = () => {
         telefono_principal: telefono || undefined,
         correo_principal: correo || undefined,
       };
-
       await createClient(payload);
-
       setCreateModalOpen(false);
       showToast('Cliente registrado correctamente.', 'success');
-      fetchClients(1, debouncedSearch, soloDeudores); // Reload list
+      fetchClients(1, debouncedSearch, soloDeudores); 
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.data?.code === 'RUT_DUPLICADO') {
         setFormError(`El RUT ${rutCliente} ya se encuentra registrado.`);
@@ -216,17 +169,11 @@ const ClientsPage = () => {
       setSaving(false);
     }
   };
-
-  // ── Pagination ─────────────────────────────────────────────────────────────
   const totalPages = Math.max(1, Math.ceil(meta.total / meta.limit));
-
   const clientName = (c: Client) => c.razon_social ?? c.rut_cliente;
-
-  // ═══════════════════════════════════════════════════════════════════════════
   return (
     <div className="space-y-6 relative">
-
-      {/* ── Toast Flotante ──────────────────────────────────────────────── */}
+      {}
       {toast && (
         <div className={`fixed top-6 right-6 z-[100] px-4 py-3 rounded-lg shadow-lg border animate-in fade-in slide-in-from-top-4 flex items-center gap-3 ${toast.type === 'success' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'
           }`}>
@@ -234,8 +181,7 @@ const ClientsPage = () => {
           <span className="text-sm font-semibold">{toast.message}</span>
         </div>
       )}
-
-      {/* ── Header ──────────────────────────────────────────────────────── */}
+      {}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Directorio de Clientes</h1>
@@ -257,10 +203,9 @@ const ClientsPage = () => {
           </button>
         </div>
       </div>
-
-      {/* ── Toolbar: search + toggle ─────────────────────────────────────── */}
+      {}
       <div className="flex items-center gap-4">
-        {/* Search input */}
+        {}
         <div className="relative flex-1 max-w-sm">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
@@ -280,8 +225,7 @@ const ClientsPage = () => {
             </button>
           )}
         </div>
-
-        {/* Solo deudores toggle */}
+        {}
         <label
           id="toggle-solo-deudores"
           className="flex items-center gap-2.5 cursor-pointer select-none"
@@ -298,31 +242,26 @@ const ClientsPage = () => {
           </div>
           <span className="text-sm font-medium text-gray-700">Solo morosos</span>
         </label>
-
-        {/* Result count */}
+        {}
         {!tableLoading && (
           <span className="text-xs text-gray-400 ml-auto font-medium">
             {meta.total} resultado{meta.total !== 1 ? 's' : ''}
           </span>
         )}
       </div>
-
-      {/* ── Table card ──────────────────────────────────────────────────── */}
+      {}
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden min-h-[300px] relative">
-
         {tableLoading && (
           <div className="absolute inset-0 bg-white/70 backdrop-blur-[1px] z-10 flex flex-col items-center justify-center">
             <Loader2 size={32} className="animate-spin text-[#ea580c] mb-2" />
           </div>
         )}
-
         {tableError && (
           <div className="flex items-center gap-3 mx-6 my-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
             <AlertCircle size={16} className="shrink-0" />
             {tableError}
           </div>
         )}
-
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -378,8 +317,7 @@ const ClientsPage = () => {
             </tbody>
           </table>
         </div>
-
-        {/* Pagination */}
+        {}
         <div className="flex items-center justify-between px-6 py-3 border-t border-gray-200">
           <p className="text-xs text-gray-500">{meta.total > 0 ? `${meta.total} clientes` : ''}</p>
           <div className="flex items-center gap-1">
@@ -409,10 +347,7 @@ const ClientsPage = () => {
           </div>
         </div>
       </div>
-
-      {/* ══════════════════════════════════════════════════════════════════
-          Modal — Nuevo Cliente
-         ══════════════════════════════════════════════════════════════════ */}
+      {}
       {createModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
           style={{ backgroundColor: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(2px)' }}
@@ -432,7 +367,6 @@ const ClientsPage = () => {
                 <X size={18} />
               </button>
             </div>
-
             <form id="form-cliente" onSubmit={handleCreateSubmit} className="px-6 py-5 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-1">
@@ -451,14 +385,12 @@ const ClientsPage = () => {
                   </select>
                 </div>
               </div>
-
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1.5">Razón Social o Nombre <span className="text-red-500">*</span></label>
                 <input type="text" placeholder="Ej. Constructora Los Álamos SPA"
                   value={razonSocial} onChange={e => setRazonSocial(e.target.value)} disabled={saving}
                   className="w-full h-10 px-3 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#ea580c]/30 focus:border-[#ea580c] transition" />
               </div>
-
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-1">
                   <label className="block text-xs font-semibold text-gray-600 mb-1.5">Teléfono Principal</label>
@@ -473,14 +405,12 @@ const ClientsPage = () => {
                     className="w-full h-10 px-3 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#ea580c]/30 focus:border-[#ea580c] transition" />
                 </div>
               </div>
-
               {formError && (
                 <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700 mt-2">
                   <AlertCircle size={15} className="shrink-0 text-red-500" />{formError}
                 </div>
               )}
             </form>
-
             <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-2xl">
               <button type="button" onClick={closeCreateModal} disabled={saving}
                 className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 transition-colors">
@@ -494,14 +424,10 @@ const ClientsPage = () => {
           </div>
         </div>
       )}
-
-      {/* ══════════════════════════════════════════════════════════════════
-          Drawer — Ficha Financiera del Cliente (RF02)
-         ══════════════════════════════════════════════════════════════════ */}
+      {}
       {drawerOpen && (
         <div className="fixed inset-0 z-40 bg-black/40" style={{ backdropFilter: 'blur(2px)' }} onClick={closeDrawer} />
       )}
-
       <div className={`fixed top-0 right-0 z-50 h-full w-full max-w-2xl bg-white shadow-2xl flex flex-col transition-transform duration-300 ${drawerOpen ? 'translate-x-0' : 'translate-x-full'
         }`}>
         <div className="flex items-center justify-between px-6 py-5 border-b border-gray-200 shrink-0">
@@ -520,7 +446,6 @@ const ClientsPage = () => {
             <X size={18} />
           </button>
         </div>
-
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
           {historyLoading ? (
             <div className="space-y-4 animate-pulse">
@@ -542,7 +467,7 @@ const ClientsPage = () => {
             </div>
           ) : history ? (
             <>
-              {/* ── Contact data ────────────────────────────────── */}
+              {}
               <section>
                 <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
                   Datos de Contacto
@@ -562,8 +487,7 @@ const ClientsPage = () => {
                   ))}
                 </div>
               </section>
-
-              {/* ── Notas de Venta ──────────────────────────────── */}
+              {}
               <section>
                 <div className="flex items-center gap-2 mb-3">
                   <FileText size={14} className="text-[#ea580c]" />
@@ -604,8 +528,7 @@ const ClientsPage = () => {
                   <p className="text-sm text-gray-400 py-3 text-center">Sin notas de venta asociadas.</p>
                 )}
               </section>
-
-              {/* ── Pagos ───────────────────────────────────────── */}
+              {}
               <section>
                 <div className="flex items-center gap-2 mb-3">
                   <CreditCard size={14} className="text-[#ea580c]" />
@@ -647,7 +570,6 @@ const ClientsPage = () => {
             </>
           ) : null}
         </div>
-
         <div className="shrink-0 px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end">
           <button onClick={closeDrawer} className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors">
             Cerrar
@@ -657,5 +579,4 @@ const ClientsPage = () => {
     </div>
   );
 };
-
 export default ClientsPage;

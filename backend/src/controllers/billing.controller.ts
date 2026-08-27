@@ -1,24 +1,19 @@
-// billing.controller.ts — Incremento 1: Cotizaciones + Notas de Venta
 import { Request, Response } from 'express';
 import { Prisma } from '@prisma/client';
 import axios from 'axios';
 import prisma from '../config/prisma';
 import { queryRaspRows, queryRaspOne } from '../config/rasp-pool';
 import { registrarEvento } from '../utils/audit';
-
 const BUSINESS_CONSTANTS = {
   IVA: 0.19,
 };
 const ROLES_DESCUENTO = ['Gerencia', 'Administrador'];
-
 const serialize = (d: unknown): unknown =>
   JSON.parse(JSON.stringify(d, (_k, v) => {
     if (typeof v === 'bigint') return v.toString();
     if (v !== null && typeof v === 'object' && typeof (v as any).toFixed === 'function') return (v as any).toFixed(2);
     return v;
   }));
-
-// ── Tipo de cambio Banco Central ─────────────────────────────
 async function getTipoCambio(divisa: string): Promise<number> {
   if (divisa === 'CLP') return 1;
   try {
@@ -30,18 +25,12 @@ async function getTipoCambio(divisa: string): Promise<number> {
     return val ? parseFloat(val) : 1;
   } catch { return 1; }
 }
-
-// ── Costo material desde Raspberry Pi ────────────────────────
 async function getCostoMaterial(sku: string): Promise<number> {
   const row = await queryRaspOne<{ precio_unitario: string }>(
     `SELECT precio_unitario FROM precio_historico_material
      WHERE sku = $1 ORDER BY fecha_inicio DESC LIMIT 1`, [sku]);
   return row ? parseFloat(row.precio_unitario) : 0;
 }
-
-// ════ COTIZACIONES ═══════════════════════════════════════════
-
-// GET /api/v1/finance/quotations
 export async function listQuotations(req: Request, res: Response): Promise<void> {
   try {
     const { page = '1', limit = '20', rut_cliente, estado } = req.query;
@@ -60,8 +49,6 @@ export async function listQuotations(req: Request, res: Response): Promise<void>
     res.json({ success: true, data: serialize(rows), meta: { page: Number(page), limit: Number(limit), total, totalPages: Math.ceil(total/Number(limit)) } });
   } catch (e) { console.error(e); res.status(500).json({ success: false, message: 'Error al listar cotizaciones.' }); }
 }
-
-// GET /api/v1/finance/quotations/:id
 export async function getQuotation(req: Request, res: Response): Promise<void> {
   try {
     const id = req.params.id;
@@ -73,15 +60,12 @@ export async function getQuotation(req: Request, res: Response): Promise<void> {
     res.json({ success: true, data: serialize({ ...cotizacion, items }) });
   } catch (e) { console.error(e); res.status(500).json({ success: false, message: 'Error al obtener cotización.' }); }
 }
-
-// POST /api/v1/finance/quotations
 export async function createQuotation(req: Request, res: Response): Promise<void> {
   try {
     const { rut_cliente, id_proyecto, moneda = 'CLP', margen_pct, items = [], observacion } = req.body;
     if (!rut_cliente) { res.status(400).json({ success: false, code: 'MISSING_FIELDS', fields: ['rut_cliente'] }); return; }
     const cliente = await queryRaspOne(`SELECT rut_cliente FROM cliente WHERE rut_cliente=$1`, [rut_cliente]);
     if (!cliente) { res.status(404).json({ success: false, code: 'CLIENT_NOT_FOUND' }); return; }
-
     const tipo_cambio = await getTipoCambio(moneda);
     let subtotal_costos = 0;
     const itemsConCosto = await Promise.all((items as any[]).map(async (it: any) => {
@@ -92,7 +76,6 @@ export async function createQuotation(req: Request, res: Response): Promise<void
       const precio_unitario = margen < 1 && margen > 0 ? costo / (1 - margen) : costo;
       return { ...it, costo_estimado_unitario: costo, precio_unitario };
     }));
-
     const numero = `COT-${Date.now()}`;
     const [cotRow] = await queryRaspRows<{id_cotizacion:string}>(
       `INSERT INTO cotizacion (rut_cliente,id_proyecto,id_usuario_creador,numero_cotizacion,moneda,tipo_cambio,margen_pct,estado,observacion)
@@ -100,7 +83,6 @@ export async function createQuotation(req: Request, res: Response): Promise<void
       [rut_cliente, id_proyecto??null, req.user!.id_usuario, numero, moneda, tipo_cambio, margen_pct??0, observacion??null]
     );
     const id_cotizacion = cotRow.id_cotizacion;
-
     for (const it of itemsConCosto) {
       await queryRaspRows(
         `INSERT INTO detalle_cotizacion (id_cotizacion,id_producto_terminado,descripcion_item,cantidad,precio_unitario,costo_estimado_unitario,descuento)
@@ -108,13 +90,10 @@ export async function createQuotation(req: Request, res: Response): Promise<void
         [id_cotizacion, it.id_producto_terminado??null, it.descripcion_item??null, it.cantidad, it.precio_unitario, it.costo_estimado_unitario, it.descuento??0]
       );
     }
-
     await registrarEvento({ id_usuario: req.user!.id_usuario, accion: 'CREACION_COTIZACION', entidad: 'cotizacion', registro: id_cotizacion, ip: req.ip });
     res.status(201).json({ success: true, message: 'Cotización creada.', data: { id_cotizacion, numero_cotizacion: numero, subtotal_costos } });
   } catch (e) { console.error(e); res.status(500).json({ success: false, message: 'Error al crear cotización.' }); }
 }
-
-// PUT /api/v1/finance/quotations/:id
 export async function updateQuotation(req: Request, res: Response): Promise<void> {
   try {
     const id = req.params.id;
@@ -128,8 +107,6 @@ export async function updateQuotation(req: Request, res: Response): Promise<void
     res.json({ success: true, message: 'Cotización actualizada.' });
   } catch (e) { console.error(e); res.status(500).json({ success: false, message: 'Error al actualizar cotización.' }); }
 }
-
-// POST /api/v1/finance/quotations/:id/approve
 export async function approveQuotation(req: Request, res: Response): Promise<void> {
   try {
     const id = req.params.id;
@@ -144,8 +121,6 @@ export async function approveQuotation(req: Request, res: Response): Promise<voi
     res.json({ success: true, message: 'Cotización aprobada.' });
   } catch (e) { console.error(e); res.status(500).json({ success: false, message: 'Error al aprobar cotización.' }); }
 }
-
-// POST /api/v1/finance/quotations/:id/convert
 export async function convertQuotationToSalesOrder(req: Request, res: Response): Promise<void> {
   try {
     const id = req.params.id;
@@ -155,13 +130,11 @@ export async function convertQuotationToSalesOrder(req: Request, res: Response):
     ]);
     if (!cot) { res.status(404).json({ success: false, code: 'NOT_FOUND' }); return; }
     if (cot.estado !== 'APROBADA') { res.status(409).json({ success: false, code: 'NOT_APPROVED', message: 'La cotización debe estar aprobada para convertirse.' }); return; }
-
     const esExento = req.body.es_exento === true;
     const monto_neto = items.reduce((s: number, it: any) => s + parseFloat(it.precio_unitario) * parseFloat(it.cantidad), 0);
     const monto_iva = esExento ? 0 : monto_neto * BUSINESS_CONSTANTS.IVA;
     const monto_total = monto_neto + monto_iva;
     const numero = `NV-${Date.now()}`;
-
     const nv = await prisma.notaVenta.create({
       data: {
         rut_cliente: cot.rut_cliente,
@@ -172,18 +145,12 @@ export async function convertQuotationToSalesOrder(req: Request, res: Response):
         id_proyecto_externo: cot.id_proyecto ? BigInt(cot.id_proyecto) : null,
       },
     });
-
     await queryRaspRows(`UPDATE cotizacion SET estado='CONVERTIDA' WHERE id_cotizacion=$1`, [id]);
     await registrarEvento({ id_usuario: req.user!.id_usuario, accion: 'CONVERSION_A_NV', entidad: 'cotizacion', registro: id,
       detalles: [{ campo: 'estado', anterior: 'APROBADA', nuevo: 'CONVERTIDA' }, { campo: 'id_nota_venta', anterior: '', nuevo: nv.id_nota_venta.toString() }], ip: req.ip });
-
     res.status(201).json({ success: true, message: 'Nota de Venta creada desde cotización.', data: serialize({ id_nota_venta: nv.id_nota_venta, monto_total }) });
   } catch (e) { console.error(e); res.status(500).json({ success: false, message: 'Error al convertir cotización.' }); }
 }
-
-// ════ NOTAS DE VENTA ══════════════════════════════════════════
-
-// GET /api/v1/finance/sales-orders
 export async function listSalesOrders(req: Request, res: Response): Promise<void> {
   try {
     const { page = '1', limit = '20', estado_pago, rut_cliente, desde, hasta } = req.query;
@@ -200,26 +167,20 @@ export async function listSalesOrders(req: Request, res: Response): Promise<void
     res.json({ success: true, data: serialize(data), meta: { page: Number(page), limit: Number(limit), total, totalPages: Math.ceil(total/Number(limit)) } });
   } catch (e) { console.error(e); res.status(500).json({ success: false, message: 'Error al listar notas de venta.' }); }
 }
-
-// POST /api/v1/finance/sales-orders
 export async function createSalesOrder(req: Request, res: Response): Promise<void> {
   try {
     const { rut_cliente, moneda = 'CLP', es_exento = false, descuento_monto = 0, descuento_pct = 0,
             folio_factura, folio_guia_despacho, id_proyecto_externo, items = [] } = req.body;
     if (!rut_cliente) { res.status(400).json({ success: false, code: 'MISSING_FIELDS', fields: ['rut_cliente'] }); return; }
-
     const tipo_cambio = await getTipoCambio(String(moneda));
-
     let subtotal = 0;
     for (const it of items as any[]) {
       subtotal += parseFloat(it.precio_unitario ?? 0) * parseFloat(it.cantidad ?? 1);
     }
-
     const descuento = descuento_pct > 0 ? subtotal * (descuento_pct / 100) : descuento_monto;
     const monto_neto  = Math.round(subtotal - descuento);
     const monto_iva   = es_exento ? 0 : Math.round(monto_neto * BUSINESS_CONSTANTS.IVA);
     const monto_clp   = Math.round((monto_neto + monto_iva) * tipo_cambio);
-
     const nv = await prisma.$transaction(async (tx) => {
       const nota = await tx.notaVenta.create({
         data: {
@@ -245,7 +206,6 @@ export async function createSalesOrder(req: Request, res: Response): Promise<voi
       }
       return nota;
     });
-
     res.status(201).json({ success: true, message: 'Nota de Venta creada.', data: serialize({ id_nota_venta: nv.id_nota_venta, monto_neto, monto_iva, monto_total: monto_clp, tipo_cambio, moneda }) });
   } catch (e: any) {
     console.error(e);
@@ -253,8 +213,6 @@ export async function createSalesOrder(req: Request, res: Response): Promise<voi
     res.status(500).json({ success: false, message: 'Error al crear nota de venta.' });
   }
 }
-
-// GET /api/v1/finance/sales-orders/:id
 export async function getSalesOrder(req: Request, res: Response): Promise<void> {
   try {
     const id = BigInt(req.params.id);
@@ -264,8 +222,6 @@ export async function getSalesOrder(req: Request, res: Response): Promise<void> 
     res.json({ success: true, data: serialize(nv) });
   } catch (e) { console.error(e); res.status(500).json({ success: false, message: 'Error al obtener nota de venta.' }); }
 }
-
-// PATCH /api/v1/finance/sales-orders/:id/status
 export async function updateSalesOrderStatus(req: Request, res: Response): Promise<void> {
   try {
     const id = BigInt(req.params.id);
@@ -280,8 +236,6 @@ export async function updateSalesOrderStatus(req: Request, res: Response): Promi
     res.json({ success: true, message: `Estado actualizado a ${estado_pago}.` });
   } catch (e) { console.error(e); res.status(500).json({ success: false, message: 'Error al actualizar estado.' }); }
 }
-
-// PATCH /api/v1/finance/sales-orders/:id/discount
 export async function applyDiscount(req: Request, res: Response): Promise<void> {
   try {
     const perfil = (req.user as any)?.nombre_perfil ?? '';
@@ -291,24 +245,18 @@ export async function applyDiscount(req: Request, res: Response): Promise<void> 
     const nv = await prisma.notaVenta.findUnique({ where: { id_nota_venta: id } });
     if (!nv) { res.status(404).json({ success: false, code: 'NOT_FOUND' }); return; }
     if (nv.estado_pago === 'ANULADO') { res.status(409).json({ success: false, code: 'ANULADO' }); return; }
-
     const netoPrev = Number(nv.monto_neto);
     const descuento = descuento_pct > 0 ? netoPrev * (descuento_pct / 100) : (descuento_monto ?? 0);
     const nuevo_neto  = Math.round(netoPrev - descuento);
     const nuevo_iva   = Math.round(nuevo_neto * BUSINESS_CONSTANTS.IVA);
     const nuevo_total = nuevo_neto + nuevo_iva;
-
     await prisma.notaVenta.update({ where: { id_nota_venta: id },
       data: { monto_neto: new Prisma.Decimal(nuevo_neto), monto_iva: new Prisma.Decimal(nuevo_iva), monto_total: new Prisma.Decimal(nuevo_total) } });
-
     await registrarEvento({ id_usuario: req.user!.id_usuario, accion: 'DESCUENTO_APLICADO', entidad: 'nota_venta', registro: req.params.id, motivo,
       detalles: [{ campo: 'monto_total', anterior: nv.monto_total.toString(), nuevo: String(nuevo_total) }], ip: req.ip });
-
     res.json({ success: true, message: 'Descuento aplicado.', data: serialize({ nuevo_neto, nuevo_iva, nuevo_total }) });
   } catch (e) { console.error(e); res.status(500).json({ success: false, message: 'Error al aplicar descuento.' }); }
 }
-
-// POST /api/v1/finance/sales-orders/:id/void
 export async function voidSalesOrder(req: Request, res: Response): Promise<void> {
   try {
     const id = BigInt(req.params.id);
@@ -330,8 +278,6 @@ export async function voidSalesOrder(req: Request, res: Response): Promise<void>
     res.json({ success: true, message: 'Nota de Venta anulada de forma irreversible.' });
   } catch (e) { console.error(e); res.status(500).json({ success: false, message: 'Error al anular.' }); }
 }
-
-// POST /api/v1/finance/sales-orders/:id/link-document
 export async function linkDocument(req: Request, res: Response): Promise<void> {
   try {
     const id = BigInt(req.params.id);
@@ -342,8 +288,6 @@ export async function linkDocument(req: Request, res: Response): Promise<void> {
     res.json({ success: true, message: 'Documento vinculado.' });
   } catch (e) { console.error(e); res.status(500).json({ success: false, message: 'Error al vincular documento.' }); }
 }
-
-// GET /api/v1/finance/exchange-rate?divisa=USD
 export async function getExchangeRate(req: Request, res: Response): Promise<void> {
   try {
     const divisa = String(req.query.divisa ?? 'USD').toUpperCase();

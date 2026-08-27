@@ -1,8 +1,3 @@
-// src/pages/BillingPage.tsx
-// ============================================================
-// BillingPage — Notas de Venta Integrado al Backend (pb_finanzas_rrhh)
-// ============================================================
-
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   FileText, Plus, X, Trash2, AlertCircle, Loader2,
@@ -19,8 +14,6 @@ import {
 } from '../api/services';
 import axios from 'axios';
 import { BUSINESS_CONSTANTS } from '../utils/constants';
-
-// ─── Types ────────────────────────────────────────────────────────────────────
 interface SalesOrder {
   id_nota_venta: string;
   numero_nota_venta?: string;
@@ -29,11 +22,10 @@ interface SalesOrder {
   cliente?: { razon_social?: string; nombres_cliente?: string };
   monto_total?: number;
   total_neto?: number;
-  estado_pago: string; // En el backend, las NVs tienen estado_pago y estado_despacho. Usamos estado_pago.
+  estado_pago: string; 
   folios_guias?: string;
   folios_facturas?: string;
 }
-
 interface Quotation {
   id_cotizacion: string;
   numero_cotizacion?: string;
@@ -43,33 +35,27 @@ interface Quotation {
   monto_total?: number;
   estado: string;
 }
-
 interface ExternalClient {
   rut_cliente: string;
   razon_social?: string;
   tipo_cliente?: string;
 }
-
 interface ExternalProduct {
   id_producto: number;
   sku: string;
   nombre: string;
   precio_unitario: number;
 }
-
 interface FormItem {
   id_producto_externo?: number;
   descripcion_item: string;
   cantidad: number;
   precio_unitario: number;
 }
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 const formatCLP = (v?: number) =>
   v != null
     ? new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' }).format(v)
     : '—';
-
 const formatDate = (iso: string) => {
   try {
     return new Date(iso).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -77,7 +63,6 @@ const formatDate = (iso: string) => {
     return '—';
   }
 };
-
 const ESTADO_BADGE: Record<string, string> = {
   CREADO:      'bg-yellow-100 text-yellow-700',
   PENDIENTE:   'bg-yellow-100 text-yellow-700',
@@ -86,10 +71,8 @@ const ESTADO_BADGE: Record<string, string> = {
   CANCELADO:   'bg-red-100 text-red-700',
   ANULADO:     'bg-red-100 text-red-700',
 };
-
 const estadoBadge = (estado: string) =>
   ESTADO_BADGE[estado] ?? 'bg-gray-100 text-gray-600';
-
 const estadoLabel: Record<string, string> = {
   CREADO:     'Creado',
   PENDIENTE:  'Pendiente',
@@ -98,9 +81,7 @@ const estadoLabel: Record<string, string> = {
   CANCELADO:  'Cancelado',
   ANULADO:    'Anulado',
 };
-
 const emptyItem = (): FormItem => ({ descripcion_item: '', cantidad: 1, precio_unitario: 0 });
-
 const emptyForm = () => ({
   rut_cliente: '',
   numero_cotizacion: '',
@@ -111,44 +92,29 @@ const emptyForm = () => ({
   valor_descuento: 0,
   items: [emptyItem()],
 });
-
-// ═════════════════════════════════════════════════════════════════════════════
 const BillingPage = () => {
-  // ── Tabs State ─────────────────────────────────────────────────────────────
   const [activeTab, setActiveTab] = useState<'COTIZACIONES' | 'NOTAS_VENTA'>('NOTAS_VENTA');
-
-  // ── Table state ────────────────────────────────────────────────────────────
   const [orders, setOrders] = useState<SalesOrder[]>([]);
   const [quotations, setQuotations] = useState<Quotation[]>([]);
   const [tableLoading, setTableLoading] = useState(true);
   const [tableError, setTableError] = useState('');
   const [page, setPage] = useState(1);
   const [meta, setMeta] = useState({ total: 0, limit: 15 });
-
-  // ── Modal state ────────────────────────────────────────────────────────────
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(emptyForm());
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
-  
-  // Dependencias para el Formulario (Clientes y Catálogo)
   const [clients, setClients] = useState<ExternalClient[]>([]);
   const [catalog, setCatalog] = useState<ExternalProduct[]>([]);
   const [loadingDependencies, setLoadingDependencies] = useState(false);
   const [fallbackWarning, setFallbackWarning] = useState(false);
-
-  // ── Toast State ────────────────────────────────────────────────────────────
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'warning' } | null>(null);
   const showToast = useCallback((message: string, type: 'success' | 'error' | 'warning' = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 5000);
   }, []);
-
-  // ── Exchange Rate state (RF15 & RF16) ───────────────────────────────────────
   const [exchangeRate, setExchangeRate] = useState<{ valor: number; fecha: string } | null>(null);
   const [loadingExchange, setLoadingExchange] = useState(false);
-
-  // ── Manage Modal state (Folios & Cancel) ───────────────────────────────────
   const [manageModalOpen, setManageModalOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<SalesOrder | null>(null);
   const [folioGuia, setFolioGuia] = useState('');
@@ -157,7 +123,6 @@ const BillingPage = () => {
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const [canceling, setCanceling] = useState(false);
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
-
   const handleApproveQuotation = async (id: string) => {
     setUpdatingStatusId(id);
     try {
@@ -170,7 +135,6 @@ const BillingPage = () => {
       setUpdatingStatusId(null);
     }
   };
-
   const handleRejectQuotation = async (id: string) => {
     setUpdatingStatusId(id);
     try {
@@ -183,7 +147,6 @@ const BillingPage = () => {
       setUpdatingStatusId(null);
     }
   };
-
   const fetchOrders = useCallback(async (p = 1) => {
     setTableLoading(true);
     setTableError('');
@@ -197,7 +160,6 @@ const BillingPage = () => {
       setTableLoading(false);
     }
   }, []);
-
   const fetchQuotationsList = useCallback(async (p = 1) => {
     setTableLoading(true);
     setTableError('');
@@ -211,19 +173,15 @@ const BillingPage = () => {
       setTableLoading(false);
     }
   }, []);
-
   useEffect(() => {
     if (activeTab === 'NOTAS_VENTA') fetchOrders(page);
     else fetchQuotationsList(page);
   }, [fetchOrders, fetchQuotationsList, page, activeTab]);
-
-  // ── Exchange Rate Effect ───────────────────────────────────────────────────
   useEffect(() => {
     if (form.moneda === 'USD' || form.moneda === 'EUR') {
       setLoadingExchange(true);
       setExchangeRate(null);
       const indicator = form.moneda === 'USD' ? 'dolar' : 'euro';
-      
       fetch(`https://mindicador.cl/api/${indicator}`)
         .then(res => res.json())
         .then(data => {
@@ -241,30 +199,23 @@ const BillingPage = () => {
       setExchangeRate(null);
     }
   }, [form.moneda]);
-
-  // ── Modal helpers ──────────────────────────────────────────────────────────
   const openModal = async () => {
     setForm(emptyForm());
     setFormError('');
     setFallbackWarning(false);
     setModalOpen(true);
     setLoadingDependencies(true);
-
     try {
-      // Cargar clientes y catálogo de productos (anticorrupción) en paralelo
       const [clientsRes, catalogRes] = await Promise.all([
-        getClients({ limit: 500 }), // Traer todos para el select
+        getClients({ limit: 500 }), 
         getMateriales()
       ]);
-
       setClients(clientsRes.data ?? []);
       setCatalog(catalogRes.data ?? []);
-
       if (catalogRes.is_fallback) {
         setFallbackWarning(true);
         showToast('Servicio de inventario desconectado. Usando lista de precios estimada (Fallback).', 'warning');
       }
-
       if (clientsRes.data?.length > 0) {
         setForm(f => ({ ...f, rut_cliente: clientsRes.data[0].rut_cliente }));
       }
@@ -274,12 +225,10 @@ const BillingPage = () => {
       setLoadingDependencies(false);
     }
   };
-
   const closeModal = () => {
     if (saving) return;
     setModalOpen(false);
   };
-
   const openManageModal = (order: SalesOrder) => {
     setSelectedOrder(order);
     setFolioGuia(order.folios_guias || '');
@@ -287,25 +236,19 @@ const BillingPage = () => {
     setManageModalOpen(true);
     setCancelConfirmOpen(false);
   };
-
-  // ── Item management ────────────────────────────────────────────────────────
   const addItem = () =>
     setForm(f => ({ ...f, items: [...f.items, emptyItem()] }));
-
   const removeItem = (idx: number) =>
     setForm(f => ({ ...f, items: f.items.filter((_, i) => i !== idx) }));
-
   const updateItem = (idx: number, field: keyof FormItem, value: string | number) =>
     setForm(f => {
       const items = [...f.items];
       items[idx] = { ...items[idx], [field]: value };
       return { ...f, items };
     });
-
   const handleProductSelect = (idx: number, id_producto: string) => {
     const pId = Number(id_producto);
     const prod = catalog.find(c => c.id_producto === pId);
-    
     setForm(f => {
       const items = [...f.items];
       if (prod) {
@@ -326,12 +269,9 @@ const BillingPage = () => {
       return { ...f, items };
     });
   };
-
-  // ── Submit Quotation / Sales Order ─────────────────────────────────────────
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
-
     if (!form.rut_cliente.trim()) { setFormError('Debe seleccionar un cliente.'); return; }
     if (form.items.some(it => !it.descripcion_item.trim())) {
       setFormError('Todos los ítems deben tener una descripción o producto seleccionado.'); return;
@@ -342,7 +282,6 @@ const BillingPage = () => {
     if (form.tipo_descuento === 'PORCENTAJE' && form.valor_descuento > 100) {
       setFormError('El porcentaje de descuento no puede ser superior al 100%.'); return;
     }
-
     setSaving(true);
     try {
       const payload: CreateSalesOrderPayload = {
@@ -358,9 +297,7 @@ const BillingPage = () => {
           precio_unitario: Number(it.precio_unitario),
         })),
       };
-
       await createSalesOrder(payload);
-      
       showToast('Nota de Venta creada correctamente.', 'success');
       setModalOpen(false);
       fetchOrders(1);
@@ -373,12 +310,9 @@ const BillingPage = () => {
       setSaving(false);
     }
   };
-
-  // ── Folios & Cancel Handlers (Simulados para UI) ───────────────────────────
   const handleSaveFolios = () => {
     if (!selectedOrder) return;
     setSavingFolios(true);
-    // Simular guardado asíncrono, la BD ya tiene esta tabla pero el endpoint PATCH no lo terminamos.
     setTimeout(() => {
       setOrders(prev => prev.map(o => 
         o.id_nota_venta === selectedOrder.id_nota_venta 
@@ -389,7 +323,6 @@ const BillingPage = () => {
       setManageModalOpen(false);
     }, 600);
   };
-
   const handleCancelOrder = () => {
     if (!selectedOrder) return;
     setCanceling(true);
@@ -404,11 +337,7 @@ const BillingPage = () => {
       setManageModalOpen(false);
     }, 800);
   };
-
-  // ── Pagination ─────────────────────────────────────────────────────────────
   const totalPages = Math.max(1, Math.ceil(meta.total / meta.limit));
-
-  // ── Calculated Totals ──────────────────────────────────────────────────────
   const montoNeto = useMemo(() => form.items.reduce((s, it) => s + (Number(it.cantidad) || 0) * (Number(it.precio_unitario) || 0), 0), [form.items]);
   const descuentoAplicado = useMemo(() => {
     const val = Number(form.valor_descuento) || 0;
@@ -416,16 +345,12 @@ const BillingPage = () => {
       ? montoNeto * (val / 100)
       : val;
   }, [montoNeto, form.tipo_descuento, form.valor_descuento]);
-  
   const netoConDescuento = Math.max(0, montoNeto - descuentoAplicado);
   const montoIva = form.venta_exenta ? 0 : netoConDescuento * BUSINESS_CONSTANTS.IVA;
   const montoTotal = netoConDescuento + montoIva;
-
-  // ═══════════════════════════════════════════════════════════════════════════
   return (
     <div className="space-y-6 relative">
-
-      {/* ── Toast ──────────────────────────────────────────────────────── */}
+      {}
       {toast && (
         <div className={`fixed top-6 right-6 z-[100] px-4 py-3 rounded-lg shadow-lg border animate-in fade-in slide-in-from-top-4 flex items-center gap-3 ${
           toast.type === 'success' ? 'bg-green-50 border-green-200 text-green-800' :
@@ -438,8 +363,7 @@ const BillingPage = () => {
           <span className="text-sm font-semibold">{toast.message}</span>
         </div>
       )}
-
-      {/* ── Page Header ───────────────────────────────────────────────── */}
+      {}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Ventas y Facturación</h1>
@@ -453,8 +377,7 @@ const BillingPage = () => {
           Nueva Cotización
         </button>
       </div>
-
-      {/* ── Stats strip ───────────────────────────────────────────────── */}
+      {}
       <div className="grid grid-cols-3 gap-4">
         {[
           { label: 'Total Registros', value: tableLoading ? '—' : String(meta.total) },
@@ -467,8 +390,7 @@ const BillingPage = () => {
           </div>
         ))}
       </div>
-
-      {/* ── Tabs ───────────────────────────────────────────────────────── */}
+      {}
       <div className="flex items-center gap-6 border-b border-gray-200">
         <button
           onClick={() => { setActiveTab('COTIZACIONES'); setPage(1); }}
@@ -489,16 +411,13 @@ const BillingPage = () => {
           )}
         </button>
       </div>
-
-      {/* ── Main Table Card ────────────────────────────────────────────── */}
+      {}
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden min-h-[300px] relative">
-        
         {tableLoading && (
           <div className="absolute inset-0 bg-white/70 backdrop-blur-[1px] z-10 flex flex-col items-center justify-center">
             <Loader2 size={32} className="animate-spin text-[#ea580c] mb-2" />
           </div>
         )}
-
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
           <div className="flex items-center gap-2">
             <FileText size={18} className="text-[#ea580c]" />
@@ -514,14 +433,12 @@ const BillingPage = () => {
             <RefreshCw size={15} />
           </button>
         </div>
-
         {tableError && (
           <div className="flex items-center gap-3 mx-6 my-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
             <AlertCircle size={16} className="shrink-0" />
             {tableError}
           </div>
         )}
-
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -636,8 +553,7 @@ const BillingPage = () => {
             </tbody>
           </table>
         </div>
-
-        {/* Pagination */}
+        {}
         <div className="flex items-center justify-between px-6 py-3 border-t border-gray-200 bg-white">
           <p className="text-xs text-gray-500">
             {meta.total > 0 ? `${meta.total} registros en total` : ''}
@@ -674,14 +590,11 @@ const BillingPage = () => {
           </div>
         </div>
       </div>
-
-      {/* ══════════════════════════════════════════════════════════════════
-          Modal — Nueva Venta
-         ══════════════════════════════════════════════════════════════════ */}
+      {}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(2px)' }}>
           <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
-            {/* Modal Header */}
+            {}
             <div className="flex items-center justify-between px-6 py-5 border-b border-gray-200 shrink-0 bg-gray-50 rounded-t-2xl">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center border border-orange-100">
@@ -696,10 +609,8 @@ const BillingPage = () => {
                 <X size={18} />
               </button>
             </div>
-
-            {/* Form Body */}
+            {}
             <form id="form-venta" onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
-              
               {loadingDependencies ? (
                 <div className="flex flex-col items-center justify-center py-12">
                   <Loader2 size={32} className="animate-spin text-[#ea580c] mb-3" />
@@ -707,7 +618,7 @@ const BillingPage = () => {
                 </div>
               ) : (
                 <>
-                  {/* Row 1: Cliente + Moneda */}
+                  {}
                   <div className="grid grid-cols-2 gap-5">
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 mb-1.5">
@@ -739,8 +650,7 @@ const BillingPage = () => {
                       </select>
                     </div>
                   </div>
-
-                  {/* Advertencia de Fallback */}
+                  {}
                   {fallbackWarning && (
                     <div className="flex items-start gap-2 bg-yellow-50 border border-yellow-200 p-3 rounded-lg">
                       <AlertTriangle size={16} className="text-yellow-600 mt-0.5 shrink-0" />
@@ -749,8 +659,7 @@ const BillingPage = () => {
                       </p>
                     </div>
                   )}
-
-                  {/* Items section */}
+                  {}
                   <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
                     <div className="flex items-center justify-between px-4 py-3 bg-gray-50 border-b border-gray-200">
                       <h3 className="text-xs font-bold text-gray-700 uppercase tracking-wide">
@@ -760,19 +669,16 @@ const BillingPage = () => {
                         <Plus size={14} /> Agregar ítem
                       </button>
                     </div>
-
                     <div className="p-4 space-y-3 bg-gray-50/50">
-                      {/* Cabecera tabla */}
+                      {}
                       <div className="grid grid-cols-12 gap-3 px-1">
                         <span className="col-span-6 text-xs text-gray-500 font-semibold uppercase">Producto del Catálogo</span>
                         <span className="col-span-2 text-xs text-gray-500 font-semibold uppercase text-center">Cant.</span>
                         <span className="col-span-3 text-xs text-gray-500 font-semibold uppercase text-right">Unitario (CLP)</span>
                         <span className="col-span-1" />
                       </div>
-
                       {form.items.map((item, idx) => (
                         <div key={idx} className="grid grid-cols-12 gap-3 items-center bg-white rounded-lg p-2 border border-gray-200 shadow-sm relative group">
-                          
                           <div className="col-span-6">
                             <select
                               value={item.id_producto_externo || ''}
@@ -787,7 +693,6 @@ const BillingPage = () => {
                               ))}
                             </select>
                           </div>
-
                           <div className="col-span-2">
                             <input
                               type="number" min={1}
@@ -796,7 +701,6 @@ const BillingPage = () => {
                               className="w-full h-9 px-2 text-center text-sm border border-gray-200 rounded bg-gray-50 focus:bg-white focus:ring-1 focus:ring-[#ea580c] focus:border-[#ea580c] transition text-gray-900 font-semibold"
                             />
                           </div>
-
                           <div className="col-span-3 relative">
                             <span className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-sm">$</span>
                             <input
@@ -806,7 +710,6 @@ const BillingPage = () => {
                               className="w-full h-9 pl-6 pr-2 text-right text-sm border border-gray-200 rounded bg-gray-50 focus:bg-white focus:ring-1 focus:ring-[#ea580c] focus:border-[#ea580c] transition text-gray-900 font-semibold"
                             />
                           </div>
-
                           <div className="col-span-1 flex justify-center">
                             {form.items.length > 1 && (
                               <button type="button" onClick={() => removeItem(idx)} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded transition-colors" title="Eliminar ítem">
@@ -818,10 +721,9 @@ const BillingPage = () => {
                       ))}
                     </div>
                   </div>
-
-                  {/* Resumen Comercial y Tributario */}
+                  {}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start mt-6">
-                    {/* Exención / Descuento */}
+                    {}
                     <div className="bg-gray-50 rounded-xl p-4 border border-gray-200 space-y-4">
                       <h3 className="text-xs font-bold text-gray-700 uppercase tracking-wide flex items-center gap-2">
                         <Settings size={14} className="text-gray-500" /> Opciones Tributarias
@@ -841,8 +743,7 @@ const BillingPage = () => {
                         </div>
                       </div>
                     </div>
-
-                    {/* Resumen Monetario */}
+                    {}
                     <div className="bg-orange-50/50 rounded-xl p-4 border border-orange-100/50 shadow-sm">
                       <div className="space-y-2 mb-4 text-sm">
                         <div className="flex justify-between text-gray-600 font-medium"><span>Subtotal Neto:</span> <span>{formatCLP(montoNeto)}</span></div>
@@ -856,8 +757,7 @@ const BillingPage = () => {
                         <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Total a Cobrar</span>
                         <span className="text-3xl font-black text-[#ea580c] tracking-tight">{formatCLP(montoTotal)}</span>
                       </div>
-                      
-                      {/* Moneda Extranjera Referencial */}
+                      {}
                       {(form.moneda === 'USD' || form.moneda === 'EUR') && exchangeRate && (
                         <div className="mt-2 text-right text-xs text-gray-500 font-medium flex justify-end items-center gap-1">
                           Ref: {(montoTotal / exchangeRate.valor).toLocaleString('en-US', { style: 'currency', currency: form.moneda })}
@@ -866,7 +766,6 @@ const BillingPage = () => {
                       )}
                     </div>
                   </div>
-
                   {formError && (
                     <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700 mt-2">
                       <AlertCircle size={15} className="shrink-0 text-red-500" />{formError}
@@ -875,8 +774,7 @@ const BillingPage = () => {
                 </>
               )}
             </form>
-
-            {/* Modal Footer */}
+            {}
             <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 shrink-0 rounded-b-2xl">
               <button type="button" onClick={closeModal} disabled={saving} className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors disabled:opacity-50">
                 Cancelar
@@ -888,12 +786,11 @@ const BillingPage = () => {
           </div>
         </div>
       )}
-
-      {/* Modal - Gestionar Folios se mantiene igual... */}
+      {}
       {manageModalOpen && selectedOrder && (
          <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(2px)' }}>
             <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
-               {/* Manage Modal Header */}
+               {}
                <div className="flex items-center justify-between px-6 py-5 border-b border-gray-200 bg-gray-50">
                  <div className="flex items-center gap-3">
                    <div className="w-9 h-9 rounded-lg bg-orange-100 flex items-center justify-center">
@@ -910,10 +807,8 @@ const BillingPage = () => {
                    <X size={18} />
                  </button>
                </div>
-   
-               {/* Manage Modal Body */}
+               {}
                <div className="px-6 py-5 space-y-6">
-                 
                  {selectedOrder.estado_pago === 'ANULADO' || selectedOrder.estado_pago === 'CANCELADO' ? (
                    <div className="p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
                      <Ban size={18} className="text-red-500 mt-0.5 shrink-0" />
@@ -924,10 +819,9 @@ const BillingPage = () => {
                    </div>
                  ) : (
                    <>
-                     {/* Ingreso de Folios */}
+                     {}
                      <div className="space-y-4">
                        <h3 className="text-sm font-semibold text-gray-800 border-b pb-2 border-gray-100">Folios Tributarios SII</h3>
-                       
                        <div>
                          <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                            Folio Guía de Despacho (Opcional)
@@ -940,7 +834,6 @@ const BillingPage = () => {
                            className="w-full h-10 px-3 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#ea580c]/30 focus:border-[#ea580c] transition"
                          />
                        </div>
-                       
                        <div>
                          <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                            Folio Factura (Opcional)
@@ -953,7 +846,6 @@ const BillingPage = () => {
                            className="w-full h-10 px-3 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#ea580c]/30 focus:border-[#ea580c] transition"
                          />
                        </div>
-   
                        <button
                          onClick={handleSaveFolios}
                          disabled={savingFolios}
@@ -963,12 +855,10 @@ const BillingPage = () => {
                          {savingFolios ? 'Guardando...' : 'Guardar Folios'}
                        </button>
                      </div>
-   
-                     {/* Zona de Peligro: Anulación */}
+                     {}
                      <div className="pt-4 border-t border-red-100">
                        <h3 className="text-sm font-semibold text-red-600 mb-2">Zona de Peligro</h3>
                        <p className="text-xs text-gray-500 mb-3">La anulación de una venta es un proceso irreversible.</p>
-                       
                        {!cancelConfirmOpen ? (
                          <button
                            onClick={() => setCancelConfirmOpen(true)}
@@ -986,7 +876,6 @@ const BillingPage = () => {
                            ) : (
                              <div className="text-sm text-gray-800 font-medium">¿Estás seguro de que deseas anular esta venta?</div>
                            )}
-                           
                            <div className="flex items-center gap-2 pt-2">
                              <button
                                onClick={() => setCancelConfirmOpen(false)}
@@ -1012,9 +901,7 @@ const BillingPage = () => {
              </div>
            </div>
       )}
-
     </div>
   );
 };
-
 export default BillingPage;

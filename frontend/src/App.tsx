@@ -1,7 +1,6 @@
 import { BrowserRouter, Routes, Route, Outlet, useNavigate } from 'react-router-dom';
 import api from './api/axios';
 import ProtectedRoute from './components/ProtectedRoute';
-
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import BillingPage from './pages/BillingPage';
@@ -13,8 +12,6 @@ import TasksPage from './pages/TasksPage';
 import ProductivityPage from './pages/ProductivityPage';
 import PayrollPage from './pages/PayrollPage';
 import SuppliersPage from './pages/SuppliersPage';
-
-// ─── SVG icon strings ─────────────────────────────────────────────────────────
 const SVG = {
   home: `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,
   file: `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>`,
@@ -29,8 +26,6 @@ const SVG = {
   search: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
   card: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>`,
 };
-
-// ─── NavLink Component ────────────────────────────────────────────────────────
 const NavItem = ({ to, icon, label, navigate }: { to: string; icon: string; label: string; navigate: (p: string) => void }) => {
   const isActive = window.location.pathname === to;
   return (
@@ -47,35 +42,27 @@ const NavItem = ({ to, icon, label, navigate }: { to: string; icon: string; labe
     </a>
   );
 };
-
-// ─── Section Divider ─────────────────────────────────────────────────────────
 const SideSection = ({ label }: { label: string }) => (
   <p className="sidebar-section">{label}</p>
 );
-
-// ─── Main Layout ──────────────────────────────────────────────────────────────
 const MainLayout = () => {
   const navigate = useNavigate();
-
   const userString = localStorage.getItem('user');
   const user = userString
     ? JSON.parse(userString)
     : { nombre_usuario: 'Usuario', nombre_perfil: 'Perfil' };
   const initials = (user.nombre_usuario || user.username || 'US').substring(0, 2).toUpperCase();
-
   const handleLogout = async () => {
-    try { await api.post('/auth/logout'); } catch { /* ignore */ }
+    try { await api.post('/auth/logout'); } catch {  }
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     navigate('/login', { replace: true });
   };
-
   return (
     <div className="flex h-screen bg-slate-50 text-slate-800">
-      {/* ─── Sidebar ─────────────────────────────────────────────── */}
+      {}
       <aside className="w-[264px] bg-[#111111] flex flex-col fixed h-full z-20 border-r border-white/5">
-
-        {/* Brand */}
+        {}
         <div className="px-5 py-5 flex items-center gap-3 border-b border-white/8">
           <div className="w-8 h-8 rounded-lg bg-[#ea580c] flex items-center justify-center shrink-0"
             dangerouslySetInnerHTML={{ __html: SVG.card }} />
@@ -84,28 +71,23 @@ const MainLayout = () => {
             <p className="text-[10px] text-white/30 leading-tight tracking-wide">ERP Financiero</p>
           </div>
         </div>
-
-        {/* Nav links */}
+        {}
         <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
           <NavItem to="/" icon={SVG.home} label="Dashboard" navigate={navigate} />
-
           <SideSection label="Finanzas" />
           <NavItem to="/billing" icon={SVG.file} label="Ventas y Facturación" navigate={navigate} />
           <NavItem to="/payments" icon={SVG.chart} label="Pagos y Cobranzas" navigate={navigate} />
           <NavItem to="/treasury" icon={SVG.vault} label="Tesorería" navigate={navigate} />
           <NavItem to="/clients" icon={SVG.users} label="Clientes" navigate={navigate} />
-
           <SideSection label="Recursos Humanos" />
           <NavItem to="/employees" icon={SVG.users} label="Directorio de Personal" navigate={navigate} />
           <NavItem to="/tasks" icon={SVG.clip} label="Catálogo de Tarifas" navigate={navigate} />
           <NavItem to="/productivity" icon={SVG.hammer} label="Productividad Diaria" navigate={navigate} />
           <NavItem to="/payroll" icon={SVG.wallet} label="Nómina y Remuneraciones" navigate={navigate} />
-
           <SideSection label="Compras" />
           <NavItem to="/suppliers" icon={SVG.truck} label="Directorio de Proveedores" navigate={navigate} />
         </nav>
-
-        {/* User footer */}
+        {}
         <div className="p-3 border-t border-white/8">
           <div className="flex items-center gap-3 px-2 py-2">
             <div className="w-8 h-8 rounded-full bg-orange-500/15 text-orange-400 flex items-center justify-center text-xs font-bold shrink-0">
@@ -124,14 +106,13 @@ const MainLayout = () => {
           </div>
         </div>
       </aside>
-
-      {/* ─── Content area ────────────────────────────────────────── */}
+      {}
       <div className="flex-1 ml-[264px] flex flex-col h-full overflow-hidden">
-        {/* Topbar */}
+        {}
         <header className="h-14 flex items-center justify-between px-8 bg-white border-b border-slate-200 shrink-0">
           <div />
           <div className="flex items-center gap-3">
-            {/* Search */}
+            {}
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
                 dangerouslySetInnerHTML={{ __html: SVG.search }} />
@@ -141,14 +122,13 @@ const MainLayout = () => {
                 className="h-8 w-52 pl-8 pr-3 rounded-lg border border-gray-200 bg-gray-50 text-xs text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition-shadow"
               />
             </div>
-            {/* Avatar */}
+            {}
             <div className="w-8 h-8 rounded-full bg-orange-50 text-[#ea580c] flex items-center justify-center font-bold text-xs border border-orange-100 shrink-0">
               {initials}
             </div>
           </div>
         </header>
-
-        {/* Page outlet */}
+        {}
         <main className="flex-1 overflow-auto bg-slate-50 p-8">
           <Outlet />
         </main>
@@ -156,8 +136,6 @@ const MainLayout = () => {
     </div>
   );
 };
-
-// ─── App ──────────────────────────────────────────────────────────────────────
 function App() {
   return (
     <BrowserRouter>
@@ -181,5 +159,4 @@ function App() {
     </BrowserRouter>
   );
 }
-
 export default App;

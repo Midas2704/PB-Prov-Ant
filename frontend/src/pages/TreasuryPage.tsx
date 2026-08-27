@@ -1,4 +1,3 @@
-// src/pages/TreasuryPage.tsx
 import { useEffect, useState, useCallback, useRef } from 'react';
 import {
   Landmark, Plus, X, AlertCircle, Loader2,
@@ -11,8 +10,6 @@ import {
   validatePettyCash,
   type CreatePettyCashPayload,
 } from '../api/services';
-
-// ─── Types ────────────────────────────────────────────────────────────────────
 interface PettyCash {
   id_gasto_caja: string;
   fecha_gasto: string;
@@ -24,42 +21,29 @@ interface PettyCash {
     username?: string;
   };
 }
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 const formatCLP = (v?: number) =>
   v != null
     ? new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' }).format(v)
     : '—';
-
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('es-ES', {
     day: '2-digit', month: 'short', year: 'numeric',
   });
-
 const todayISO = () => new Date().toISOString().split('T')[0];
-
-// Badges por estado_validacion
 const BADGE: Record<string, { cls: string; label: string }> = {
   PENDIENTE:  { cls: 'bg-yellow-100 text-yellow-700', label: 'Pendiente'  },
   APROBADO:   { cls: 'bg-green-100  text-green-700',  label: 'Aprobado'   },
   RECHAZADO:  { cls: 'bg-red-100    text-red-700',    label: 'Rechazado'  },
 };
 const badge = (e: string) => BADGE[e] ?? { cls: 'bg-gray-100 text-gray-600', label: e };
-
-// ═════════════════════════════════════════════════════════════════════════════
 const TreasuryPage = () => {
-  // ── Table ──────────────────────────────────────────────────────────────────
   const [gastos, setGastos]             = useState<PettyCash[]>([]);
   const [tableLoading, setTableLoading] = useState(true);
   const [tableError, setTableError]     = useState('');
   const [page, setPage]                 = useState(1);
   const [meta, setMeta]                 = useState({ total: 0, limit: 15 });
-
-  // ── Toasts y Optimistic UI ──────────────────────────────────────────────────
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' | 'error' } | null>(null);
   const [validatingId, setValidatingId] = useState<string | null>(null);
-
-  // ── Modal ──────────────────────────────────────────────────────────────────
   const [modalOpen, setModalOpen]       = useState(false);
   const [concepto, setConcepto]         = useState('');
   const [monto, setMonto]               = useState('');
@@ -68,10 +52,7 @@ const TreasuryPage = () => {
   const [saving, setSaving]             = useState(false);
   const [formError, setFormError]       = useState('');
   const [formSuccess, setFormSuccess]   = useState(false);
-  
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // ── Fetch ──────────────────────────────────────────────────────────────────
   const fetchGastos = useCallback(async (p = 1) => {
     setTableLoading(true);
     setTableError('');
@@ -85,30 +66,19 @@ const TreasuryPage = () => {
       setTableLoading(false);
     }
   }, []);
-
   useEffect(() => { fetchGastos(page); }, [fetchGastos, page]);
-
-  // Mostrar Toast temporalmente
   const showToast = (message: string, type: 'success' | 'info' | 'error' = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 4000);
   };
-
-  // ── Validate (approve / reject) RF47 ───────────────────────────────────────
   const handleValidate = async (id: string, action: 'APROBADO' | 'RECHAZADO') => {
     setValidatingId(id);
-    
-    // Simulación de latencia de red de 800ms
     setTimeout(async () => {
       try {
         await validatePettyCash(id, action);
-        
-        // Optimistic UI: flip badge immediately
         setGastos(prev => prev.map(g => g.id_gasto_caja === id ? { ...g, estado_validacion: action } : g));
-        
         if (action === 'APROBADO') showToast('Gasto aprobado', 'success');
         if (action === 'RECHAZADO') showToast('Gasto rechazado', 'error');
-        
       } catch (err: any) {
         showToast(err?.response?.data?.message ?? 'Error al procesar la validación.', 'error');
       } finally {
@@ -116,28 +86,20 @@ const TreasuryPage = () => {
       }
     }, 800);
   };
-
-  // ── Modal helpers ──────────────────────────────────────────────────────────
   const openModal = () => {
     setConcepto(''); setMonto(''); setFecha(todayISO()); setFile(null);
     setFormError(''); setFormSuccess(false);
     setModalOpen(true);
   };
   const closeModal = () => { if (!saving) setModalOpen(false); };
-
-  // ── Submit con Simulación de Carga RF48 ────────────────────────────────────
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
-
     if (!concepto.trim()) { setFormError('El concepto del gasto es obligatorio.'); return; }
     if (!monto || Number(monto) <= 0) { setFormError('Ingresa un monto válido mayor a 0.'); return; }
     if (!fecha) { setFormError('La fecha es obligatoria.'); return; }
     if (!file) { setFormError('Es obligatorio adjuntar el respaldo físico (boleta/factura).'); return; }
-
     setSaving(true);
-    
-    // Simulación de subida de archivo (1.5 segundos)
     setTimeout(async () => {
       try {
         const payload: CreatePettyCashPayload = {
@@ -146,11 +108,8 @@ const TreasuryPage = () => {
           fecha_gasto: fecha,
         };
         await createPettyCash(payload);
-        
-        // Agregar Optimistamente
         setFormSuccess(true);
         showToast('Gasto registrado con éxito y pendiente de aprobación', 'success');
-        
         setTimeout(() => {
           setModalOpen(false);
           setPage(1);
@@ -163,21 +122,14 @@ const TreasuryPage = () => {
       }
     }, 1500);
   };
-
-  // ── Pagination ─────────────────────────────────────────────────────────────
   const totalPages = Math.max(1, Math.ceil(meta.total / meta.limit));
-
-  // ── Quick stats ────────────────────────────────────────────────────────────
   const pendientes = gastos.filter(g => g.estado_validacion === 'PENDIENTE').length;
   const totalEgresos = gastos
     .filter(g => g.estado_validacion === 'APROBADO')
     .reduce((s, g) => s + Number(g.monto), 0);
-
-  // ═══════════════════════════════════════════════════════════════════════════
   return (
     <div className="space-y-6 relative">
-
-      {/* ── Toast Flotante ──────────────────────────────────────────────── */}
+      {}
       {toast && (
         <div className={`fixed top-6 right-6 z-[100] px-4 py-3 rounded-lg shadow-lg border animate-in fade-in slide-in-from-top-4 flex items-center gap-3 ${
           toast.type === 'success' ? 'bg-green-50 border-green-200 text-green-800' :
@@ -189,8 +141,7 @@ const TreasuryPage = () => {
           <span className="text-sm font-semibold">{toast.message}</span>
         </div>
       )}
-
-      {/* ── Header ──────────────────────────────────────────────────────── */}
+      {}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Tesorería y Caja Chica</h1>
@@ -205,8 +156,7 @@ const TreasuryPage = () => {
           Rendir Gasto
         </button>
       </div>
-
-      {/* ── KPI strip ───────────────────────────────────────────────────── */}
+      {}
       <div className="grid grid-cols-3 gap-4">
         {[
           { label: 'Total registros',       value: tableLoading ? '—' : String(meta.total) },
@@ -221,11 +171,9 @@ const TreasuryPage = () => {
           </div>
         ))}
       </div>
-
-      {/* ── Table card ──────────────────────────────────────────────────── */}
+      {}
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
-
-        {/* Toolbar */}
+        {}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
           <div className="flex items-center gap-2">
             <Landmark size={18} className="text-[#ea580c]" />
@@ -239,16 +187,14 @@ const TreasuryPage = () => {
             <RefreshCw size={15} />
           </button>
         </div>
-
-        {/* Network error banner */}
+        {}
         {tableError && (
           <div className="flex items-center gap-3 mx-6 my-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
             <AlertCircle size={16} className="shrink-0" />
             {tableError}
           </div>
         )}
-
-        {/* Table */}
+        {}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -284,7 +230,6 @@ const TreasuryPage = () => {
                     g.usuario_gasto_caja_chica_id_usuario_registraTousuario?.nombre_usuario ??
                     g.usuario_gasto_caja_chica_id_usuario_registraTousuario?.username ??
                     '—';
-
                   return (
                     <tr key={g.id_gasto_caja} className={`hover:bg-gray-50 transition-colors group ${isActioning ? 'opacity-50 pointer-events-none' : ''}`}>
                       <td className="px-6 py-4 font-mono text-xs font-semibold text-gray-900">
@@ -303,8 +248,7 @@ const TreasuryPage = () => {
                           {b.label}
                         </span>
                       </td>
-
-                      {/* ── Acciones Optimistic UI ── */}
+                      {}
                       <td className="px-6 py-4 text-right">
                         {isPending ? (
                           <div className="flex items-center justify-end gap-1.5">
@@ -349,8 +293,7 @@ const TreasuryPage = () => {
             </tbody>
           </table>
         </div>
-
-        {/* Pagination */}
+        {}
         <div className="flex items-center justify-between px-6 py-3 border-t border-gray-200 bg-white">
           <p className="text-xs text-gray-500">
             {meta.total > 0 ? `${meta.total} registros en total` : ''}
@@ -387,10 +330,7 @@ const TreasuryPage = () => {
           </div>
         </div>
       </div>
-
-      {/* ══════════════════════════════════════════════════════════════════
-          Modal — Rendir Gasto (RF47 y RF48)
-         ══════════════════════════════════════════════════════════════════ */}
+      {}
       {modalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -401,7 +341,7 @@ const TreasuryPage = () => {
             className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md flex flex-col max-h-[90vh]"
             onClick={e => e.stopPropagation()}
           >
-            {/* Header */}
+            {}
             <div className="flex items-center justify-between px-6 py-5 border-b border-gray-200 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center">
@@ -419,11 +359,9 @@ const TreasuryPage = () => {
                 <X size={18} />
               </button>
             </div>
-
-            {/* Body */}
+            {}
             <form id="form-gasto" onSubmit={handleSubmit} className="px-6 py-5 space-y-5 overflow-y-auto">
-
-              {/* Concepto Simplificado */}
+              {}
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                   Concepto / Descripción <span className="text-red-500">*</span>
@@ -436,8 +374,7 @@ const TreasuryPage = () => {
                   className="w-full h-10 px-3 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#ea580c]/30 focus:border-[#ea580c] transition"
                 />
               </div>
-
-              {/* Monto + Fecha */}
+              {}
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1.5">
@@ -468,8 +405,7 @@ const TreasuryPage = () => {
                   />
                 </div>
               </div>
-
-              {/* RF48: Área de Carga de Respaldo Físico */}
+              {}
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                   Respaldo Físico (Boleta/Factura) <span className="text-red-500">*</span>
@@ -485,7 +421,6 @@ const TreasuryPage = () => {
                     onChange={e => setFile(e.target.files?.[0] || null)}
                     accept=".pdf,image/png,image/jpeg"
                   />
-                  
                   {file ? (
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3 overflow-hidden">
@@ -513,8 +448,7 @@ const TreasuryPage = () => {
                   )}
                 </div>
               </div>
-
-              {/* Feedback */}
+              {}
               {formError && (
                 <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
                   <AlertCircle size={15} className="shrink-0" />
@@ -522,8 +456,7 @@ const TreasuryPage = () => {
                 </div>
               )}
             </form>
-
-            {/* Footer */}
+            {}
             <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 shrink-0 rounded-b-2xl">
               <button
                 type="button"
@@ -536,7 +469,7 @@ const TreasuryPage = () => {
               <button
                 type="submit"
                 form="form-gasto"
-                disabled={saving || !file} // Se desactiva explícitamente si no hay archivo
+                disabled={saving || !file} 
                 className="inline-flex items-center justify-center min-w-[140px] px-5 py-2 rounded-lg bg-[#ea580c] text-white text-sm font-semibold shadow-sm hover:bg-orange-600 disabled:opacity-60 active:scale-95 transition-all"
               >
                 {saving ? (
@@ -550,5 +483,4 @@ const TreasuryPage = () => {
     </div>
   );
 };
-
 export default TreasuryPage;

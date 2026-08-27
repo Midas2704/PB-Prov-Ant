@@ -1,24 +1,9 @@
-// src/pages/PayrollPage.tsx
-// ============================================================
-// Remuneraciones y Nómina — conectado a la API real
-//
-// Flujo:
-// 1. Al cambiar mes/año -> GET /rrhh/remuneraciones
-//    Si hay registros, la nómina está CERRADA.
-// 2. Si no hay registros -> POST /rrhh/remuneraciones/simular
-//    Muestra el preview, estado ABIERTA.
-// 3. Aprobar -> POST /rrhh/remuneraciones/aprobar
-//    Cierra la nómina de forma irreversible.
-// ============================================================
-
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Wallet, Search, Loader2, CheckCircle, X, Eye, Calculator, Calendar, AlertCircle, AlertTriangle
 } from 'lucide-react';
 import api from '../api/axios';
 import axios from 'axios';
-
-// ─── Types ───────────────────────────────────────────────────────────────────
 interface DetalleTrato {
   codigo_labor: string;
   descripcion: string;
@@ -26,35 +11,30 @@ interface DetalleTrato {
   total_cantidad: number;
   subtotal: number;
 }
-
 interface LineaNomina {
   id_operario: string;
   rut_operario: string;
-  nombre_completo?: string; // Viene en simulación
-  operario?: {              // Viene en GET (BD)
+  nombre_completo?: string; 
+  operario?: {              
     nombre_completo: string;
     cargo: string;
   };
-  cargo?: string;           // Viene en simulación
+  cargo?: string;           
   total_sueldo_base: string | number;
   total_bonos_tratos: string | number;
   sueldo_liquido_final: string | number;
-  detalle_tratos?: DetalleTrato[]; // Viene en simulación
+  detalle_tratos?: DetalleTrato[]; 
 }
-
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
 ];
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 const formatCLP = (v?: string | number) => {
   const n = Number(v ?? 0);
   return isNaN(n)
     ? '—'
     : new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' }).format(n);
 };
-
 const extractError = (err: unknown, fallback: string): string => {
   if (axios.isAxiosError(err)) {
     const d = err.response?.data;
@@ -64,41 +44,26 @@ const extractError = (err: unknown, fallback: string): string => {
   }
   return fallback;
 };
-
-// ═════════════════════════════════════════════════════════════════════════════
 const PayrollPage = () => {
-  // ── State ──────────────────────────────────────────────────────────────────
   const now = new Date();
-  // El backend usa mes 1-12, js usa 0-11
   const [mes, setMes] = useState(now.getMonth() + 1); 
   const [anio, setAnio] = useState(now.getFullYear());
-  
   const [records, setRecords] = useState<LineaNomina[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  
   const [loading, setLoading] = useState(false);
   const [simulating, setSimulating] = useState(false);
   const [approving, setApproving] = useState(false);
-  
   const [nominaCerrada, setNominaCerrada] = useState(false);
   const [nominaSimulada, setNominaSimulada] = useState(false);
-  
   const [loadError, setLoadError] = useState<string | null>(null);
-
-  // Modals
   const [selectedWorker, setSelectedWorker] = useState<LineaNomina | null>(null);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
-
-  // Toast
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
-
   const showToast = (message: string, type: 'success' | 'error' = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 4500);
   };
-
-  // ── Fetch Inicial (Ver si está cerrada) ────────────────────────────────────
   const fetchNominaGuardada = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
@@ -108,7 +73,6 @@ const PayrollPage = () => {
         '/rrhh/remuneraciones',
         { params: { mes, anio, limit: '200' } }
       );
-      
       if (data.data.length > 0) {
         setRecords(data.data);
         setNominaCerrada(true);
@@ -124,13 +88,9 @@ const PayrollPage = () => {
       setLoading(false);
     }
   }, [mes, anio]);
-
-  // Al cambiar mes/año, ver si ya hay datos en BD
   useEffect(() => {
     fetchNominaGuardada();
   }, [fetchNominaGuardada]);
-
-  // ── Simular Nómina ─────────────────────────────────────────────────────────
   const handleSimular = async () => {
     setSimulating(true);
     setLoadError(null);
@@ -148,15 +108,11 @@ const PayrollPage = () => {
       setSimulating(false);
     }
   };
-
-  // ── Aprobar Nómina ─────────────────────────────────────────────────────────
   const handleAprobarConfimar = async () => {
     setApproving(true);
     setConfirmModalOpen(false);
     try {
       const { data } = await api.post('/rrhh/remuneraciones/aprobar', { mes, anio });
-      
-      // La respuesta de aprobar devuelve las líneas y el estado
       setRecords(data.data.lineas);
       setNominaCerrada(true);
       setNominaSimulada(false);
@@ -168,8 +124,6 @@ const PayrollPage = () => {
       setApproving(false);
     }
   };
-
-  // ── Cálculos Dinámicos de Tabla ────────────────────────────────────────────
   const filteredRecords = useMemo(() => {
     if (!searchTerm.trim()) return records;
     const lower = searchTerm.toLowerCase();
@@ -178,27 +132,20 @@ const PayrollPage = () => {
       return nombre.toLowerCase().includes(lower);
     });
   }, [records, searchTerm]);
-
   const totalNominaMensual = useMemo(() => {
     return records.reduce((acc, r) => acc + Number(r.sueldo_liquido_final), 0);
   }, [records]);
-
-  // ── Handlers de Modales ────────────────────────────────────────────────────
   const openDetailModal = (worker: LineaNomina) => {
     setSelectedWorker(worker);
     setDetailModalOpen(true);
   };
-
   const closeDetailModal = () => {
     setDetailModalOpen(false);
     setSelectedWorker(null);
   };
-
-  // ═══════════════════════════════════════════════════════════════════════════
   return (
     <div className="space-y-6 relative">
-
-      {/* ── Toast ─────────────────────────────────────────────────────────── */}
+      {}
       {toast && (
         <div className={`fixed top-6 right-6 z-[100] px-4 py-3 rounded-lg shadow-lg border animate-in fade-in slide-in-from-top-4 flex items-center gap-3 ${
           toast.type === 'success' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'
@@ -207,15 +154,13 @@ const PayrollPage = () => {
           <span className="text-sm font-semibold">{toast.message}</span>
         </div>
       )}
-
-      {/* ── Header ──────────────────────────────────────────────────────── */}
+      {}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Remuneraciones y Nómina</h1>
             <p className="text-sm text-gray-500 mt-0.5">Motor de cálculo de sueldos y bonos por trato</p>
           </div>
-          
           {nominaCerrada && (
             <span className="animate-in zoom-in ml-4 px-4 py-1.5 bg-green-100 text-green-800 border border-green-300 rounded-full text-sm font-bold tracking-widest uppercase shadow-sm flex items-center gap-2">
               <CheckCircle size={16} /> NÓMINA CERRADA
@@ -227,8 +172,7 @@ const PayrollPage = () => {
             </span>
           )}
         </div>
-        
-        {/* Botón Principal */}
+        {}
         {!nominaCerrada && records.length === 0 && !nominaSimulada && (
            <button
             onClick={handleSimular}
@@ -238,7 +182,6 @@ const PayrollPage = () => {
             {simulating ? <><Loader2 size={18} className="animate-spin" /> Calculando...</> : <><Calculator size={18} /> Simular Nómina</>}
           </button>
         )}
-        
         {(!nominaCerrada && nominaSimulada) && (
           <button
             onClick={() => setConfirmModalOpen(true)}
@@ -249,10 +192,8 @@ const PayrollPage = () => {
           </button>
         )}
       </div>
-
-      {/* ── Selectores y KPIs ───────────────────────────────────────────── */}
+      {}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        
         <div className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm col-span-1 flex flex-col justify-center">
           <div className="flex items-center gap-2 mb-3 text-gray-800">
             <Calendar size={18} className="text-[#ea580c]" />
@@ -266,7 +207,7 @@ const PayrollPage = () => {
               className="flex-1 h-10 px-3 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#ea580c]/30 disabled:opacity-50"
             >
               {MESES.map((m, i) => (
-                <option key={i + 1} value={i + 1}>{m}</option> // Mes es 1-12
+                <option key={i + 1} value={i + 1}>{m}</option> 
               ))}
             </select>
             <select
@@ -281,7 +222,6 @@ const PayrollPage = () => {
             </select>
           </div>
         </div>
-
         <div className="bg-gradient-to-br from-gray-900 to-[#1a1f2c] border border-gray-800 rounded-lg p-5 shadow-sm col-span-1 md:col-span-2 relative overflow-hidden">
           <div className="absolute -right-4 -top-4 opacity-10">
             <Calculator size={120} className="text-white" />
@@ -298,18 +238,15 @@ const PayrollPage = () => {
           </div>
         </div>
       </div>
-
-      {/* ── Mensajes de Error ───────────────────────────────────────────── */}
+      {}
       {loadError && (
         <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
           <AlertCircle size={18} className="shrink-0" />
           <span>{loadError}</span>
         </div>
       )}
-
-      {/* ── Tabla Maestra de Remuneraciones ─────────────────────────────── */}
+      {}
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden relative min-h-[200px]">
-        
         {(loading || simulating || approving) && (
           <div className="absolute inset-0 bg-white/70 backdrop-blur-[1px] z-10 flex flex-col items-center justify-center">
             <Loader2 size={32} className="animate-spin text-[#ea580c] mb-2" />
@@ -318,7 +255,6 @@ const PayrollPage = () => {
             </span>
           </div>
         )}
-
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
           <div className="flex items-center gap-2">
             <Wallet size={18} className="text-[#ea580c]" />
@@ -336,7 +272,6 @@ const PayrollPage = () => {
             />
           </div>
         </div>
-
         {records.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -370,7 +305,7 @@ const PayrollPage = () => {
                         onClick={() => openDetailModal(r)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-medium text-blue-700 hover:bg-blue-50 transition-colors border border-gray-200 hover:border-blue-200 bg-white disabled:opacity-50"
                         title={nominaCerrada ? "El detalle está en la BD y no se muestra aquí en nóminas cerradas por ahora" : "Ver detalle de bonos"}
-                        disabled={nominaCerrada} // Desactivamos el detalle de tratos en GET normal porque no viene (se puede agregar luego)
+                        disabled={nominaCerrada} 
                       >
                         <Eye size={14} />
                         {nominaCerrada ? 'N/A' : 'Ver detalle'}
@@ -404,10 +339,7 @@ const PayrollPage = () => {
           )
         )}
       </div>
-
-      {/* ══════════════════════════════════════════════════════════════════
-          Modal — Detalle de Tratos y Bonos (Solo en Simulación)
-         ══════════════════════════════════════════════════════════════════ */}
+      {}
       {detailModalOpen && selectedWorker && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -430,17 +362,14 @@ const PayrollPage = () => {
                 <X size={18} />
               </button>
             </div>
-
             <div className="px-6 py-5 overflow-y-auto">
               <div className="flex justify-between items-center mb-4 pb-2 border-b border-gray-100">
                 <span className="text-sm font-semibold text-gray-500 uppercase">Sueldo Base Mensual</span>
                 <span className="text-sm font-medium text-gray-900">{formatCLP(selectedWorker.total_sueldo_base)}</span>
               </div>
-
               <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider mb-3">
                 Tratos Realizados ({selectedWorker.detalle_tratos?.length || 0})
               </h3>
-              
               {selectedWorker.detalle_tratos && selectedWorker.detalle_tratos.length > 0 ? (
                 <ul className="space-y-3">
                   {selectedWorker.detalle_tratos.map((bono, i) => (
@@ -462,7 +391,6 @@ const PayrollPage = () => {
                   Este operario no registra bonos de productividad este mes.
                 </div>
               )}
-
               <div className="mt-5 pt-4 border-t border-gray-200 flex justify-between items-center bg-orange-50 -mx-6 -mb-5 px-6 py-4 rounded-b-2xl">
                 <span className="text-sm font-bold text-gray-900 uppercase">Líquido Final a Pagar</span>
                 <span className="text-xl font-black text-[#ea580c]">
@@ -473,10 +401,7 @@ const PayrollPage = () => {
           </div>
         </div>
       )}
-
-      {/* ══════════════════════════════════════════════════════════════════
-          Modal — Confirmar Aprobación
-         ══════════════════════════════════════════════════════════════════ */}
+      {}
       {confirmModalOpen && (
         <div
           className="fixed inset-0 z-[60] flex items-center justify-center p-4"
@@ -510,9 +435,7 @@ const PayrollPage = () => {
           </div>
         </div>
       )}
-
     </div>
   );
 };
-
 export default PayrollPage;

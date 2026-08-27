@@ -55,7 +55,6 @@ export const mockClients = [
     _count: { notas_venta: 10, pagos: 9 },
   }
 ];
-
 export const mockSalesOrders = [
   {
     id_nota_venta: '1',
@@ -123,7 +122,6 @@ export const mockSalesOrders = [
     _count: { items: 3, pagos: 2 },
   }
 ];
-
 export const mockQuotations = [
   {
     id_cotizacion: '1',
@@ -186,7 +184,6 @@ export const mockQuotations = [
     _count: { items: 2 },
   }
 ];
-
 export const mockPayments = [
   {
     id_pago_cliente: '1',
@@ -239,7 +236,6 @@ export const mockPayments = [
     estado_pago: 'CONFIRMADO',
   }
 ];
-
 export const mockPettyCash = [
   {
     id_gasto_caja: '1',
@@ -277,7 +273,6 @@ export const mockPettyCash = [
     estado_validacion: 'RECHAZADO',
   }
 ];
-
 export const mockMaterials = [
   { id_producto: 1, sku: 'MAT-001', nombre: 'Barra de metal de 9mm', precio_unitario: 8500 },
   { id_producto: 2, sku: 'MAT-002', nombre: 'Plancha de madera 1.25x1.50 m', precio_unitario: 15000 },
@@ -285,7 +280,6 @@ export const mockMaterials = [
   { id_producto: 4, sku: 'MAT-004', nombre: 'Marco Reforzado Antibarretas', precio_unitario: 85000 },
   { id_producto: 5, sku: 'MAT-005', nombre: 'Cerradura Biométrica Alta Seguridad', precio_unitario: 120000 },
 ];
-
 export const mockOperarios = [
   { id_operario: '1', rut_operario: '11.111.111-1', nombre_completo: 'Carlos Sánchez', cargo: 'Soldador', sueldo_base_mensual: '850000.00', activo: true, fecha_ingreso: '2025-01-15' },
   { id_operario: '2', rut_operario: '22.222.222-2', nombre_completo: 'Luis Gómez', cargo: 'Pintor', sueldo_base_mensual: '750000.00', activo: true, fecha_ingreso: '2025-02-01' },
@@ -293,7 +287,6 @@ export const mockOperarios = [
   { id_operario: '4', rut_operario: '44.444.444-4', nombre_completo: 'Roberto Castillo', cargo: 'Supervisor', sueldo_base_mensual: '1200000.00', activo: true, fecha_ingreso: '2024-11-20' },
   { id_operario: '5', rut_operario: '55.555.555-5', nombre_completo: 'Pedro Rojas', cargo: 'Soldador', sueldo_base_mensual: '850000.00', activo: false, fecha_ingreso: '2024-10-05' },
 ];
-
 export const mockTareas = [
   { id_tarea: '1', codigo_labor: 'LAB-001', descripcion: 'Soldadura de Marco 2m', valor_unitario_trato: '5000.00', _count: { productividades: 5 } },
   { id_tarea: '2', codigo_labor: 'LAB-002', descripcion: 'Pintura Electroestática', valor_unitario_trato: '3500.00', _count: { productividades: 2 } },
@@ -301,7 +294,6 @@ export const mockTareas = [
   { id_tarea: '4', codigo_labor: 'LAB-004', descripcion: 'Corte Plancha Acero', valor_unitario_trato: '2500.00', _count: { productividades: 10 } },
   { id_tarea: '5', codigo_labor: 'LAB-005', descripcion: 'Ensamblaje Final Puerta N3', valor_unitario_trato: '25000.00', _count: { productividades: 3 } },
 ];
-
 export const mockProductividad = [
   {
     id_productividad: '1', hora_captura: new Date().toISOString(), fecha_labor: new Date().toISOString().split('T')[0], cantidad_realizada: 5, monto_trato: '25000.00',
@@ -329,7 +321,6 @@ export const mockProductividad = [
     tarea: { codigo_labor: 'LAB-005', descripcion: 'Ensamblaje Final Puerta N3', valor_unitario_trato: '25000.00' }
   }
 ];
-
 export const mockRemuneraciones = [
   {
     id_operario: '1', rut_operario: '11.111.111-1', operario: { nombre_completo: 'Carlos Sánchez', cargo: 'Soldador' },

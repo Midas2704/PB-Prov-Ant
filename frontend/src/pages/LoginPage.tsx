@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
-
-// Tipado para la respuesta de la API de Login
 interface LoginResponse {
   success: boolean;
   message: string;
@@ -20,31 +18,22 @@ interface LoginResponse {
     };
   };
 }
-
 const LoginPage = () => {
   const navigate = useNavigate();
-
-  // Estados para el formulario
   const [identificador, setIdentificador] = useState('');
   const [password, setPassword] = useState('');
-
-  // Estados para UI
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
     setLoading(true);
-
     try {
       const response = await api.post<LoginResponse>('/auth/login', {
         identificador,
         password,
       });
-
       const data = response.data;
-
       if (data.success) {
         localStorage.setItem('token', data.data.token);
         localStorage.setItem('user', JSON.stringify(data.data.usuario));
@@ -61,8 +50,6 @@ const LoginPage = () => {
       setLoading(false);
     }
   };
-
-  // ── Acceso Demo (sin backend) ──────────────────────────────────────────
   const handleDemoAccess = () => {
     const mockUser = {
       id_usuario: 1,
@@ -77,7 +64,6 @@ const LoginPage = () => {
     localStorage.setItem('user', JSON.stringify(mockUser));
     window.location.href = '/';
   };
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100">
       <div className="w-full max-w-md p-8 space-y-6 bg-white rounded-xl shadow-lg">
@@ -85,7 +71,6 @@ const LoginPage = () => {
           <h1 className="text-3xl font-bold text-gray-900">Puertas Blindadas</h1>
           <p className="mt-2 text-sm text-gray-600">Sistema ERP - Módulo Finanzas</p>
         </div>
-
         <form className="mt-8 space-y-6" onSubmit={handleLogin}>
           <div className="space-y-4">
             <div>
@@ -115,14 +100,12 @@ const LoginPage = () => {
               />
             </div>
           </div>
-
-          {/* Mensaje de error dinámico */}
+          {}
           {errorMsg && (
             <div className="p-3 bg-red-50 border border-red-200 rounded-md">
               <p className="text-sm text-red-600 text-center font-medium">{errorMsg}</p>
             </div>
           )}
-
           <button
             type="submit"
             disabled={loading}
@@ -136,15 +119,13 @@ const LoginPage = () => {
             ) : null}
             {loading ? 'Verificando...' : 'Iniciar Sesión'}
           </button>
-
-          {/* ── Separador ── */}
+          {}
           <div className="flex items-center gap-3 my-1">
             <hr className="flex-1 border-gray-200" />
             <span className="text-xs text-gray-400 font-medium">o</span>
             <hr className="flex-1 border-gray-200" />
           </div>
-
-          {/* ── Botón Acceso Demo ── */}
+          {}
           <button
             type="button"
             onClick={handleDemoAccess}
@@ -158,5 +139,4 @@ const LoginPage = () => {
     </div>
   );
 };
-
 export default LoginPage;

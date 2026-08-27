@@ -1,11 +1,3 @@
-// src/pages/TasksPage.tsx
-// ============================================================
-// Catálogo de Labores — conectado a la API real
-// GET  /api/v1/rrhh/tareas        → carga inicial
-// POST /api/v1/rrhh/tareas        → crear (codigo_labor autogenerado)
-// PUT  /api/v1/rrhh/tareas/:id    → editar valor / descripcion
-// ============================================================
-
 import { useState, useEffect, useCallback } from 'react';
 import {
   ClipboardList, Plus, X, Loader2, CheckCircle,
@@ -13,24 +5,19 @@ import {
 } from 'lucide-react';
 import api from '../api/axios';
 import axios from 'axios';
-
-// ─── Types ────────────────────────────────────────────────────
 interface Tarea {
-  id_tarea:             string;   // BigInt → string
+  id_tarea:             string;   
   codigo_labor:         string;
   descripcion:          string;
-  valor_unitario_trato: string;   // Decimal → "5000.00"
+  valor_unitario_trato: string;   
   _count?: { productividades: number };
 }
-
-// ─── Helpers ──────────────────────────────────────────────────
 const formatCLP = (v?: string | number) => {
   const n = Number(v ?? 0);
   return isNaN(n)
     ? '—'
     : new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' }).format(n);
 };
-
 const extractError = (err: unknown, fallback: string): string => {
   if (axios.isAxiosError(err)) {
     const d = err.response?.data;
@@ -39,35 +26,24 @@ const extractError = (err: unknown, fallback: string): string => {
   }
   return fallback;
 };
-
-// ═════════════════════════════════════════════════════════════
 const TasksPage = () => {
-  // ── Datos ──────────────────────────────────────────────────
   const [tareas, setTareas]   = useState<Tarea[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadErr, setLoadErr] = useState<string | null>(null);
-
-  // ── Modals ─────────────────────────────────────────────────
   const [createOpen, setCreateOpen] = useState(false);
   const [editOpen,   setEditOpen]   = useState(false);
   const [saving,     setSaving]     = useState(false);
   const [formError,  setFormError]  = useState('');
-
-  // ── Form fields ────────────────────────────────────────────
   const [descripcion,    setDescripcion]    = useState('');
   const [valorUnitario,  setValorUnitario]  = useState('');
   const [editingTarea,   setEditingTarea]   = useState<Tarea | null>(null);
   const [editDesc,       setEditDesc]       = useState('');
   const [editValor,      setEditValor]      = useState('');
-
-  // ── Toast ──────────────────────────────────────────────────
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const showToast = (message: string, type: 'success' | 'error' = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 4500);
   };
-
-  // ── Fetch tareas ───────────────────────────────────────────
   const fetchTareas = useCallback(async () => {
     setLoading(true);
     setLoadErr(null);
@@ -82,16 +58,12 @@ const TasksPage = () => {
       setLoading(false);
     }
   }, []);
-
   useEffect(() => { fetchTareas(); }, [fetchTareas]);
-
-  // ── Abrir / cerrar modales ─────────────────────────────────
   const openCreate = () => {
     setDescripcion(''); setValorUnitario(''); setFormError('');
     setCreateOpen(true);
   };
   const closeCreate = () => { if (!saving) setCreateOpen(false); };
-
   const openEdit = (t: Tarea) => {
     setEditingTarea(t);
     setEditDesc(t.descripcion);
@@ -100,20 +72,16 @@ const TasksPage = () => {
     setEditOpen(true);
   };
   const closeEdit = () => { if (!saving) { setEditOpen(false); setEditingTarea(null); } };
-
-  // ── POST /rrhh/tareas ──────────────────────────────────────
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
     if (!descripcion.trim())              { setFormError('La Descripción es obligatoria.');          return; }
     if (!valorUnitario || Number(valorUnitario) <= 0) { setFormError('El Valor Unitario debe ser mayor a 0.'); return; }
-
     setSaving(true);
     try {
       const { data } = await api.post<{ success: boolean; data: Tarea }>('/rrhh/tareas', {
         descripcion:          descripcion.trim(),
         valor_unitario_trato: Number(valorUnitario),
-        // codigo_labor omitido → el backend lo autogenera como LAB-NNN
       });
       setTareas(prev => [...prev, data.data]);
       setCreateOpen(false);
@@ -126,14 +94,11 @@ const TasksPage = () => {
       setSaving(false);
     }
   };
-
-  // ── PUT /rrhh/tareas/:id ───────────────────────────────────
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
     if (!editingTarea) return;
     if (!editValor || Number(editValor) <= 0) { setFormError('El Valor Unitario debe ser mayor a 0.'); return; }
-
     setSaving(true);
     try {
       const { data } = await api.put<{ success: boolean; data: Tarea }>(
@@ -155,12 +120,9 @@ const TasksPage = () => {
       setSaving(false);
     }
   };
-
-  // ═══════════════════════════════════════════════════════════
   return (
     <div className="space-y-6 relative">
-
-      {/* ── Toast ─────────────────────────────────────────────── */}
+      {}
       {toast && (
         <div className={`fixed top-6 right-6 z-[100] px-4 py-3 rounded-lg shadow-lg border animate-in fade-in slide-in-from-top-4 flex items-center gap-3 ${
           toast.type === 'success' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'
@@ -171,8 +133,7 @@ const TasksPage = () => {
           <span className="text-sm font-semibold">{toast.message}</span>
         </div>
       )}
-
-      {/* ── Header ────────────────────────────────────────────── */}
+      {}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Catálogo de Tarifas y Labores</h1>
@@ -195,8 +156,7 @@ const TasksPage = () => {
           </button>
         </div>
       </div>
-
-      {/* ── Table Card ────────────────────────────────────────── */}
+      {}
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
           <div className="flex items-center gap-2">
@@ -206,16 +166,14 @@ const TasksPage = () => {
             </h2>
           </div>
         </div>
-
-        {/* Loading */}
+        {}
         {loading && (
           <div className="flex flex-col items-center justify-center py-20 gap-3 text-gray-400">
             <Loader2 size={32} className="animate-spin text-[#ea580c]" />
             <p className="text-sm font-medium">Cargando catálogo...</p>
           </div>
         )}
-
-        {/* Error */}
+        {}
         {!loading && loadErr && (
           <div className="flex flex-col items-center justify-center py-16 gap-3 text-red-500">
             <AlertCircle size={32} />
@@ -225,8 +183,7 @@ const TasksPage = () => {
             </button>
           </div>
         )}
-
-        {/* Table */}
+        {}
         {!loading && !loadErr && (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -286,8 +243,7 @@ const TasksPage = () => {
           </div>
         )}
       </div>
-
-      {/* ══ Modal: Nueva Labor ══════════════════════════════════ */}
+      {}
       {createOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
           style={{ backgroundColor: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(2px)' }}
@@ -307,7 +263,6 @@ const TasksPage = () => {
                 <X size={18} />
               </button>
             </div>
-
             <form id="form-labor" onSubmit={handleCreateSubmit} className="px-6 py-5 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1.5">
@@ -337,7 +292,6 @@ const TasksPage = () => {
                 </div>
               )}
             </form>
-
             <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-2xl">
               <button type="button" onClick={closeCreate} disabled={saving}
                 className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 transition-colors">
@@ -351,8 +305,7 @@ const TasksPage = () => {
           </div>
         </div>
       )}
-
-      {/* ══ Modal: Editar Tarifa ════════════════════════════════ */}
+      {}
       {editOpen && editingTarea && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
           style={{ backgroundColor: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(2px)' }}
@@ -372,7 +325,6 @@ const TasksPage = () => {
                 <X size={18} />
               </button>
             </div>
-
             <form id="form-editar" onSubmit={handleEditSubmit} className="px-6 py-5 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1.5">Descripción</label>
@@ -396,7 +348,6 @@ const TasksPage = () => {
                 </div>
               )}
             </form>
-
             <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-2xl">
               <button type="button" onClick={closeEdit} disabled={saving}
                 className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 transition-colors">
@@ -413,5 +364,4 @@ const TasksPage = () => {
     </div>
   );
 };
-
 export default TasksPage;

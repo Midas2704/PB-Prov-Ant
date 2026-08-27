@@ -1,13 +1,8 @@
 import api from './axios';
-
-// ==========================================
-// Billing Services — Notas de Venta
-// ==========================================
 export const getSalesOrders = async (params?: { page?: number; limit?: number; estado_pago?: string }) => {
   const response = await api.get('/finance/sales-orders', { params });
   return response.data;
 };
-
 export interface CreateSalesOrderPayload {
   rut_cliente: string;
   moneda?: string;
@@ -21,26 +16,19 @@ export interface CreateSalesOrderPayload {
     precio_unitario: number;
   }[];
 }
-
 export const createSalesOrder = async (data: CreateSalesOrderPayload) => {
   const response = await api.post('/finance/sales-orders', data);
   return response.data;
 };
-
-// ==========================================
-// Billing Services — Cotizaciones
-// ==========================================
 export const listQuotations = async (params?: { page?: number; limit?: number; estado?: string }) => {
   const response = await api.get('/finance/quotations', { params });
   return response.data;
 };
-
 export interface QuotationItem {
   descripcion_item: string;
   cantidad: number;
   precio_unitario: number;
 }
-
 export interface CreateQuotationPayload {
   rut_cliente: string;
   numero_cotizacion: string;
@@ -52,25 +40,18 @@ export interface CreateQuotationPayload {
   valor_descuento?: number;
   items: QuotationItem[];
 }
-
 export const createQuotation = async (data: CreateQuotationPayload) => {
   const response = await api.post('/finance/quotations', data);
   return response.data;
 };
-
 export const updateQuotationStatus = async (id: string, estado: 'APROBADA' | 'RECHAZADA') => {
   const response = await api.put(`/finance/quotations/${id}/status`, { estado });
   return response.data;
 };
-
 export const updateQuotation = async (id: string, data: CreateQuotationPayload) => {
   const response = await api.put(`/finance/quotations/${id}`, data);
   return response.data;
 };
-
-// ==========================================
-// Payments Services
-// ==========================================
 export const getPayments = async (params?: {
   page?: number;
   limit?: number;
@@ -80,26 +61,20 @@ export const getPayments = async (params?: {
   const response = await api.get('/finance/payments', { params });
   return response.data;
 };
-
 export interface RegisterPaymentPayload {
   rut_cliente: string;
   id_nota_venta: string;
   id_medio_pago: number;
   monto_pago: number;
-  fecha_pago: string;          // ISO date string  "YYYY-MM-DD"
-  medio_pago: string;          // 'Efectivo', 'Cheque', 'Transferencia', 'Tarjeta'
+  fecha_pago: string;          
+  medio_pago: string;          
   tipo_pago?: 'CONTADO' | 'CUOTAS';
   observacion?: string;
 }
-
 export const registerPayment = async (data: RegisterPaymentPayload) => {
   const response = await api.post('/finance/payments', data);
   return response.data;
 };
-
-// ==========================================
-// Treasury Services
-// ==========================================
 export const getPettyCash = async (params?: {
   page?: number;
   limit?: number;
@@ -108,18 +83,15 @@ export const getPettyCash = async (params?: {
   const response = await api.get('/finance/petty-cash', { params });
   return response.data;
 };
-
 export interface CreatePettyCashPayload {
-  descripcion: string;   // backend field name
+  descripcion: string;   
   monto: number;
-  fecha_gasto: string;   // "YYYY-MM-DD"
+  fecha_gasto: string;   
 }
-
 export const createPettyCash = async (data: CreatePettyCashPayload) => {
   const response = await api.post('/finance/petty-cash', data);
   return response.data;
 };
-
 export const validatePettyCash = async (
   id: string,
   estado_validacion: 'APROBADO' | 'RECHAZADO',
@@ -129,10 +101,6 @@ export const validatePettyCash = async (
   });
   return response.data;
 };
-
-// ==========================================
-// Clients Services (RF01–RF04)
-// ==========================================
 export const getClients = async (params?: {
   page?: number;
   limit?: number;
@@ -142,7 +110,6 @@ export const getClients = async (params?: {
   const response = await api.get('/finance/clients', { params });
   return response.data;
 };
-
 export interface CreateClientPayload {
   rut_cliente: string;
   razon_social: string;
@@ -150,22 +117,15 @@ export interface CreateClientPayload {
   telefono_principal?: string;
   correo_principal?: string;
 }
-
 export const createClient = async (data: CreateClientPayload) => {
   const response = await api.post('/finance/clients', data);
   return response.data;
 };
-
 export const getClientHistory = async (rut: string) => {
   const response = await api.get(`/finance/clients/${encodeURIComponent(rut)}/history`);
   return response.data;
 };
-
-// ==========================================
-// Inventario Services (Capa Anticorrupción)
-// ==========================================
 export const getMateriales = async () => {
   const response = await api.get('/inventario/materiales');
   return response.data;
 };
-
